@@ -13,1070 +13,128 @@
 <meta property="og:image" content="https://logeshkannan.com/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Logesh Kannan builds systems across data, commerce and AI. Founder of Veloxa, fashion quick commerce.">
-<meta name="theme-color" content="#ffffff" data-light="#ffffff" data-dark="#000000">
-<script src="assets/look.js"></script>
-<link rel="stylesheet" href="assets/look.css">
-<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
-<style>
-@view-transition{navigation:auto}
-@font-face{font-family:"LK Pixel";src:url("fonts/tqiZMWWRtRr0QZo2zvUKP6F0Crg.woff2") format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"Apfel Grotezk";src:url("fonts/KwK0fH9Qx1gAi2nY6HV637MnF0.woff2") format("woff2");font-display:swap}
-
-/* One color on the whole page: the block */
-:root{
-  --block:#0b45ff;
-  --veil:rgb(0 0 0/.045);--s1:#d5d5dc;--s2:#8e8e96;--s3:#1d1d1f;      /* photographs on white, and the three schools */
-  --pixel:"LK Pixel",ui-monospace,monospace;
-  --body:"Apfel Grotezk",system-ui,sans-serif;
-  --r-ctl:20px;
-  --gut:max(clamp(20px,3.4vw,56px),env(safe-area-inset-left),env(safe-area-inset-right));
-  --dock:104px;                       /* room the floating dock needs at the bottom */
-  --vh:100vh; --ease:cubic-bezier(.2,.8,.2,1);
-}
-:root[data-look=dark]{--veil:rgb(255 255 255/.09);--s1:#3a3a40;--s2:#85858d;--s3:#f5f5f7}
-@supports (height:100svh){:root{--vh:100svh}}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--paper)}
-body{color:var(--ink);font:1.0625rem/1.5 var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
-@supports (overflow:clip){body{overflow-x:clip}}
-img{display:block;width:100%;height:100%;object-fit:cover}
-a{color:inherit;text-decoration:none}
-button,input,textarea{font:inherit;color:inherit}
-ul,ol{list-style:none;padding:0}
-h1,h2,h3,.px-type{font-family:var(--pixel);font-weight:500;letter-spacing:-.04em;line-height:1}
-h2{position:relative;width:fit-content;font-size:clamp(2.75rem,min(6.8vw,15svh),7rem)}
-:focus-visible{outline:3px solid currentColor;outline-offset:4px}
-[hidden]{display:none!important}
-
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border:0;border-radius:var(--r-ctl);background:var(--ink);color:var(--paper);font:500 1.125rem/1 var(--pixel);letter-spacing:-.02em;white-space:nowrap;cursor:pointer;transition:transform .12s ease-out,background .2s}
-.btn:hover{background:color-mix(in srgb,var(--ink) 82%,var(--paper))}
-.btn:active{transform:scale(.96)}
-.btn.quiet{background:var(--slab);color:var(--ink)}
-.btn.quiet:hover{background:color-mix(in srgb,var(--slab) 90%,var(--ink))}
-.open{display:inline-flex;align-items:center;gap:14px;font:500 1.125rem/1 var(--pixel);letter-spacing:-.02em}
-.plus{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;background:var(--ink);color:var(--paper);flex:none;transition:transform .35s var(--ease)}
-.plus svg{width:14px;height:14px}
-a:hover .plus{transform:rotate(90deg)}
-
-/* Pixel engine: letters are redrawn as square cells on a canvas */
-.cells{position:absolute;pointer-events:none}
-.drawn{color:transparent}
-svg.drawn{visibility:hidden}
-
-/* ---------- The front ----------
-   One letter square is --sq. The name is 77 squares wide on one line and 35 on two. The block fills the gap between the names. */
-.stage{position:relative}
-.anchor{display:block}
-.hero{--sq:min((100vw - 2*var(--gut))/77,3svh);position:relative;height:var(--vh);min-height:340px;overflow:hidden}
-.hero h1{position:absolute;left:calc(50% - var(--sq)*39);bottom:calc(var(--dock) + 2px);font-size:calc(var(--sq)*10);line-height:.9;letter-spacing:0;white-space:nowrap}
-.hero h1 span{position:relative;display:inline-block}
-.blk{position:absolute;left:calc(var(--sq)*36.5);top:calc(var(--sq)*3.5);width:calc(var(--sq)*5);height:calc(var(--sq)*5);background:var(--block)}
-.under{position:absolute;left:var(--gut);top:clamp(20px,8svh,84px);max-width:min(27rem,34vw)}
-.role{font-size:clamp(1.375rem,2.5vw,2.5rem);line-height:1.08}
-.intro{margin-top:clamp(10px,2svh,18px);font-size:clamp(1rem,1.25vw,1.25rem);color:color-mix(in srgb,var(--ink) 84%,var(--paper));text-wrap:pretty}
-.hero .acts{display:flex;gap:10px;width:max-content;margin-top:clamp(14px,3svh,28px)}
-.me-photo{position:absolute;left:50%;bottom:calc(var(--dock) + var(--sq)*4);width:auto;height:calc(var(--vh)*.96 - var(--dock) - var(--sq)*4);translate:-42% 0;transform-origin:50% 100%;-webkit-mask-image:linear-gradient(#000 80%,transparent 97%);mask-image:linear-gradient(#000 80%,transparent 97%)}
-
-/* Projects as a plain list. With motion they move into the window. */
-.work{padding:clamp(72px,14svh,140px) var(--gut) 0}
-.shows{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,8svh,88px) clamp(20px,3vw,48px);margin-top:clamp(24px,5svh,56px)}
-.pane{position:relative;aspect-ratio:3/2;border-radius:28px;overflow:hidden}
-.pane::after{content:"";position:absolute;inset:0;background:var(--veil)}
-.pane .dim{filter:brightness(1.75)}
-[data-look=dark] .pane.pale::after{background:rgb(0 0 0/.12)}
-.show:first-child img{object-position:80% 20%}
-.say{display:flex;flex-direction:column;align-items:flex-start;margin-top:20px}
-.say h3{font-size:clamp(2.25rem,min(5.8vw,13svh),7rem)}
-.say p{margin:clamp(10px,2svh,20px) 0 clamp(14px,2.6svh,28px);font-size:clamp(1.125rem,1.55vw,1.5rem);line-height:1.36;max-width:24em;text-wrap:pretty}
-.lead{padding:clamp(96px,20svh,200px) var(--gut)}
-.lead h2{width:auto;max-width:13.2em;font:400 clamp(2.375rem,min(7vw,14.4svh),8.25rem)/1.05 var(--body);letter-spacing:-.035em}
-.stop{display:inline-block;width:.19em;height:.19em;margin-left:.07em;background:var(--block)}
-.lead p{display:flex;flex-wrap:wrap;gap:.3em 2.2em;margin-top:clamp(24px,5svh,52px);font-size:clamp(1.125rem,1.9vw,1.75rem);line-height:1.3;color:var(--smoke)}
-.lead b{font-weight:400;color:var(--ink)}
-.steps{display:none}
-
-.motion .stage{height:calc(var(--vh)*var(--long,11))}
-.motion .anchor{position:absolute}
-.motion .pin{position:sticky;top:0;height:var(--vh);min-height:340px;overflow:hidden;background:var(--paper)}
-.motion .hero{position:absolute;inset:0;height:auto}
-.motion .hero h1 span,.motion .under,.motion .say{will-change:transform}
-.motion .blk{visibility:hidden}
-.motion .under,.motion .me-photo{opacity:0}
-.win{position:absolute;inset:0;z-index:1;background:var(--block);cursor:pointer;will-change:clip-path}
-.win .pane{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;visibility:hidden}
-.win .pane img{position:absolute;left:0;top:0;width:auto;height:auto;max-width:none;object-fit:fill;transform-origin:0 0;will-change:transform}
-.motion .work{padding:0}
-.motion .shows{display:block;margin:0}
-.motion .work h2{position:absolute;z-index:2;left:50%;top:50%;translate:-50% -50%;color:#fff;font-size:min(17vw,44svh);letter-spacing:0;opacity:0;pointer-events:none}
-.motion .say{position:absolute;z-index:2;margin:0;opacity:0}
-.motion .say[data-side=above],.motion .say[data-side=below]{display:grid;grid-template-columns:1fr minmax(0,26rem);column-gap:clamp(24px,4vw,72px);align-items:start}
-.motion .say[data-side=above] h3,.motion .say[data-side=below] h3{grid-row:1/3;font-size:clamp(2.5rem,min(9vw,17svh),9rem)}
-.motion .say[data-side=above] p,.motion .say[data-side=below] p{margin-top:.3em}
-.motion .lead{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 var(--gut) calc(var(--dock)*.6);opacity:0;pointer-events:none}
-.motion .stop{opacity:0}
-/* Where you are: small squares, the current one is the block */
-.steps button{width:28px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
-.steps i{display:block;width:10px;height:10px;background:currentColor;opacity:.28;transition:width .4s var(--ease),height .4s var(--ease),opacity .3s,background .3s}
-.steps button:hover i{opacity:.6}
-.steps [aria-current] i{width:20px;height:20px;opacity:1;background:var(--block)}
-@media (min-width:1100px) and (orientation:landscape){.motion .steps{display:flex;position:absolute;z-index:3;right:calc(var(--gut) - 6px);bottom:calc(var(--low) + (var(--h) - 44px)/2)}}
-
-/* ---------- The rest of the page ---------- */
-.night{position:relative;z-index:1;background:var(--paper);color:var(--ink)}
-@supports (overflow:clip){.night{overflow-x:clip}}
-.motion .night h2{transform-origin:0 50%}
-.wrap{padding-inline:var(--gut)}
-
-/* One solid, two letters */
-:root:not([data-look=dark]) .solid .dk,[data-look=dark] .solid .lt{display:none}
-.turn-pin{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:24px;padding:clamp(56px,10svh,120px) var(--gut) 0}
-.sides{order:-1;font-size:clamp(2rem,min(4.7vw,11svh),6rem)}
-.sides li{max-width:10.4em;text-wrap:balance}
-.sides li+li{margin-top:.6em}
-.solid{position:relative;aspect-ratio:1}
-.solid canvas{position:absolute;inset:0;width:100%;height:100%}
-.solid{--fade:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent),linear-gradient(#000 84%,transparent 99%);-webkit-mask-image:var(--fade);-webkit-mask-composite:source-in;mask-image:var(--fade);mask-composite:intersect}
-.motion .turn{height:calc(var(--vh)*3.4)}
-.motion .turn-pin{position:sticky;top:0;height:var(--vh);min-height:340px;display:block;padding:0;overflow:hidden}
-@supports (overflow:clip){.motion .turn-pin{overflow:clip}}
-.motion .solid{position:absolute;right:max(0px,2vw);top:50%;width:min(56vw,100svh);transform:translateY(-52%)}
-.motion .solid img{opacity:0}
-.motion .sides li{position:absolute;left:var(--gut);top:50%;max-width:min(10.4em,45vw);margin:0;opacity:0;will-change:transform,opacity}
-
-/* Experience: three years, three photographs */
-.exp{padding:clamp(72px,14svh,136px) 0 0}
-.exp-pin{background:var(--paper)}
-.exp h2{margin-left:var(--gut)}
-.years{display:none}
-.story{display:grid;gap:8px;margin:clamp(18px,4svh,40px) 8px 0}
-.part{position:relative;display:grid;min-height:min(56vw,90svh);background:#000;color:#fff;border-radius:28px;overflow:hidden}
-.part picture{position:absolute;inset:0}
-.part img{object-position:var(--at)}
-.part picture::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(0 0 0/.78),rgb(0 0 0/.5) 38%,transparent 66%)}
-.part.low .text{align-self:end}
-.part .plus{background:#fff;color:#000}
-.text{position:relative;width:min(44vw,42rem);padding:clamp(32px,8svh,80px) 0 40px calc(var(--gut) - 8px)}
-.who h3{font-size:clamp(1.25rem,1.9vw,2rem);line-height:1.1}
-.who p{margin-top:8px;font-size:clamp(1.0625rem,1.25vw,1.25rem)}
-.line{margin-top:clamp(18px,4.4svh,40px);font-size:clamp(2rem,min(4.6vw,9.4svh),5rem);line-height:1.02;text-wrap:balance}
-.more{max-width:25em;margin:clamp(14px,3svh,28px) 0 clamp(18px,3.6svh,34px);font-size:clamp(1.125rem,min(1.6vw,3.2svh),1.625rem);line-height:1.34;text-wrap:pretty}
-.motion .exp{padding:0;height:calc(var(--vh)*var(--long,8))}
-.motion .exp-pin{position:sticky;top:0;height:var(--vh);min-height:340px;overflow:hidden}
-@supports (overflow:clip){.motion .exp-pin{overflow:clip}}
-.motion .years{display:block;position:absolute;inset:0;width:100%;height:100%}
-.motion .cap{position:absolute;left:var(--gut);top:clamp(20px,8svh,80px)}
-.motion .cap h2{margin:0}
-.motion .story{display:block;margin:0}
-.motion .part{position:absolute;inset:0;min-height:0;background:none;border-radius:0;pointer-events:none}
-.motion .part img{opacity:0}
-.motion .part picture::after{display:none}
-.motion .text{position:absolute;left:var(--gut);top:clamp(20px,8svh,80px);width:min(44vw,42rem);padding:0}
-.motion .low .text{top:auto;bottom:calc(var(--dock) + 1svh)}
-.motion .who,.motion .line,.motion .more,.motion .text .open{opacity:0;will-change:transform,opacity}
-.motion .part.live .open{pointer-events:auto}
-.steps.on{color:#fff}
-.steps.on [aria-current] i{background:#fff}
-
-.skills{padding-block:clamp(96px,20svh,200px) clamp(72px,14svh,140px)}
-.flow{margin-top:clamp(24px,5svh,52px);font-size:clamp(1.5rem,min(3.5vw,6.4svh),3.75rem);line-height:1.2;letter-spacing:-.028em;color:var(--smoke);text-wrap:pretty}
-.flow b{font-weight:400;color:var(--ink)}
-
-/* ---------- Education: a staircase, one step for every year ---------- */
-.edu{position:relative;padding:clamp(80px,16svh,150px) 0 0}
-.edu-copy{position:relative;padding:0 var(--gut)}
-.schools{display:grid;gap:clamp(2px,.8svh,8px);margin:clamp(16px,4svh,40px) 0 0 -14px;width:fit-content;max-width:100%}
-.schools button{position:relative;display:block;width:100%;padding:clamp(7px,1.3svh,13px) 18px clamp(7px,1.3svh,13px) 50px;border:0;border-radius:var(--r-ctl);background:none;text-align:left;cursor:pointer;color:var(--smoke);transition:color .35s,background .2s}
-.schools button:hover{background:var(--slab)}
-.schools b{display:block;font:500 clamp(1.125rem,min(1.72vw,3.9svh),2.125rem)/1.12 var(--pixel);letter-spacing:-.04em}
-.schools span{display:block;margin-top:3px;font-size:clamp(1rem,min(1.15vw,2.4svh),1.1875rem);line-height:1.35}
-.schools i{position:absolute;left:14px;top:clamp(9px,1.55svh,16px);width:20px;height:20px;box-shadow:inset 0 0 0 2px var(--line);transition:background .35s,box-shadow .35s,transform .5s var(--ease)}
-.schools .been i{background:var(--c);box-shadow:none}
-.schools [aria-current]{color:var(--ink)}
-.schools [aria-current] i{background:var(--block);box-shadow:none;transform:scale(1.3)}
-.stairs{display:block;width:100%;height:min(64vw,62svh);margin-top:24px}
-.edu-pin{position:relative;display:flex;flex-direction:column}.stairs{order:1}
-/* Without scripts there are no stairs to draw and no switch */
-html:not([data-look]) .stairs{display:none}html:not([data-look]) .edu{padding-bottom:clamp(64px,12svh,120px)}html:not([data-look]) footer{padding-bottom:calc(var(--low) + var(--h) + 24px)}html:not([data-look]) footer small{padding-left:0}
-.motion .edu{padding:0;height:calc(var(--vh)*var(--long,5))}
-.motion .edu-pin{position:sticky;top:0;height:var(--vh);min-height:340px;overflow:hidden}
-@supports (overflow:clip){.motion .edu-pin{overflow:clip}}
-.motion .stairs{position:absolute;inset:0;height:100%;margin:0}
-.motion .edu-copy{position:absolute;left:var(--gut);top:clamp(20px,8svh,80px);width:min(44vw,46rem);padding:0}
-
-/* ---------- Contact: a letter with four blanks, written on the block ---------- */
-/* With motion the letter waits behind the stairs, and the block opens until it is the page the letter is written on */
-.rise{position:relative}
-.motion .rise::after{content:"";display:block;height:calc(var(--vh)*var(--opens,1))}
-.motion .rise .contact{position:sticky;top:0;min-height:var(--vh);margin-top:calc(var(--vh)*(-1 - var(--opens,1)));clip-path:inset(50%)}
-.contact{position:relative;padding:clamp(64px,13svh,140px) var(--gut) clamp(64px,13svh,140px);background:var(--block);color:#fff}
-.talk{display:flex;flex-wrap:wrap;gap:18px 48px;align-items:end;justify-content:space-between}
-.talk .side{display:grid;gap:4px;justify-items:start}
-.lede{font-size:clamp(1.125rem,1.5vw,1.4375rem);color:rgb(255 255 255/.86)}
-.mail{display:inline-block;padding:6px 0;font-size:clamp(1.0625rem,1.9vw,1.625rem);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
-.letter{display:grid;gap:clamp(12px,2.6svh,28px);margin-top:clamp(36px,8svh,88px);font-size:clamp(1.625rem,min(3.7vw,7svh),4.125rem);line-height:1.2;letter-spacing:-.03em}
-.field{--b:1.42em}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:.24em .3em}
-.letter input:not([type=radio]),.letter textarea{field-sizing:content;font:inherit;letter-spacing:inherit;color:#fff;caret-color:currentColor;max-width:100%;border:0;border-radius:.34em;background:rgb(0 0 0/.24);padding:.1em .38em;min-height:var(--b);transition:background .35s,color .35s,box-shadow .2s}
-.letter input:not([type=radio]){min-width:5.6em}
-.letter textarea{display:block;width:100%;min-height:calc(var(--b)*1.9);max-height:60svh;resize:none;line-height:1.24;padding:.28em .42em}
-.letter ::placeholder{color:rgb(255 255 255/.78);opacity:1}
-.letter .full{background:#fff!important;color:var(--block)!important}
-.letter input:not([type=radio]):focus,.letter textarea:focus{outline:3px solid #fff;outline-offset:3px}
-.letter [aria-invalid=true]{box-shadow:inset 0 0 0 3px #fff}
-/* Messages open a row instead of jumping in */
-.err{display:grid;grid-template-rows:0fr;font-size:1.0625rem;line-height:1.35;letter-spacing:0;transition:grid-template-rows .3s var(--ease)}
-.err>span{overflow:hidden;min-height:0}
-.err.on{grid-template-rows:1fr}
-.err>span::before{content:"";display:block;height:10px}
-.chips{display:flex;flex-wrap:wrap;gap:.18em}
-.chips label{position:relative;cursor:pointer}
-.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.chips span{display:grid;place-items:center;min-height:max(44px,var(--b));padding:.1em .42em;border-radius:.34em;background:rgb(0 0 0/.24);transition:background .25s,color .25s,transform .12s ease-out}
-.chips label:hover span{background:rgb(0 0 0/.36)}
-.chips label:active span{transform:scale(.96)}
-.chips input:checked+span{background:#fff;color:var(--block)}
-.chips input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}
-.contact .btn{background:#fff;color:#1d1d1f}
-.contact .btn:hover{background:#e4eaff}
-.contact .btn.quiet{background:rgb(0 0 0/.24);color:#fff}
-.contact .btn.quiet:hover{background:rgb(0 0 0/.36)}
-.letter .btn{justify-self:start;min-height:clamp(64px,1.7em,96px);margin-top:.3em;padding:0 1.1em;border-radius:.4em;font-size:clamp(1.375rem,.62em,2.5rem)}
-.btn[aria-busy=true]{opacity:.6;pointer-events:none}
-.icon{position:relative;width:fit-content}
-.done{display:grid;justify-items:start;gap:20px;margin-top:clamp(36px,8svh,88px);outline:0}
-.done svg{height:clamp(56px,9svh,96px);width:auto;display:block}
-.done h3{font-size:clamp(2.25rem,min(5vw,10svh),5rem)}
-.done p{max-width:32em;font-size:clamp(1.0625rem,1.4vw,1.3125rem);text-wrap:pretty}
-.done .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
-
-/* ---------- The end: two words built out of squares, and the block lands last ---------- */
-footer{position:relative;padding:clamp(120px,30svh,320px) var(--gut) var(--low);display:grid;grid-template-columns:1fr auto auto;gap:clamp(36px,7svh,72px) clamp(36px,5vw,88px);align-items:end;overflow:hidden}
-.build{width:fit-content;font-size:min(16vw,33svh);line-height:.98;letter-spacing:0;margin-left:-.05em;white-space:nowrap}
-.yard{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-footer ul{position:relative;display:grid;gap:4px;font-size:1.25rem}
-footer ul a{display:inline-block;padding:7px 0}
-footer ul a:hover{text-decoration:underline;text-underline-offset:5px}
-footer small{position:relative;grid-column:1/-1;display:flex;align-items:center;min-height:var(--h);padding-left:calc(var(--tile) + 10px);font-size:.9375rem;line-height:1.3;color:var(--smoke)}
-
-/* ---------- Dock ---------- */
-.dock{position:fixed;z-index:20;left:50%;bottom:var(--low);transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:8px;border-radius:28px;color:var(--ink);background:var(--glass);box-shadow:inset 0 0 0 1px var(--rim),var(--lift);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);font:500 1rem/1 var(--pixel);transition:transform .55s var(--ease),visibility .55s}
-.dock.away{transform:translate(-50%,190%);visibility:hidden}
-.dock .me{display:grid;place-items:center;width:60px;height:52px;border-radius:var(--r-ctl);font-size:1.75rem;letter-spacing:-.06em;flex:none}
-.dock .me:hover{background:var(--press)}
-.links{position:relative;display:flex}
-.links a{position:relative;display:grid;place-items:center;height:52px;padding:0 16px;border-radius:var(--r-ctl)}
-.links a:hover{background:var(--press)}
-.pill{position:absolute;left:0;top:0;height:52px;width:var(--pw,0);border-radius:var(--r-ctl);background:var(--press);transform:translateX(var(--px,0));opacity:var(--po,0);transition:transform .45s var(--ease),width .45s var(--ease),opacity .25s}
-.dock .btn{min-height:52px;padding:0 24px;font-size:1rem}
-.dock .toggle{display:none}
-
-/* ---------- Tall screens: phones, iPad upright, iPhone Duo closed or upright ---------- */
-@media (orientation:portrait),(max-width:579px){
-  .hero{--sq:min((100vw - 2*var(--gut))/35,2.1svh);display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--gut) max(26px,env(safe-area-inset-bottom))}
-  .hero h1{position:relative;left:calc(50% - var(--sq)*18);bottom:auto;width:fit-content}
-  .hero h1 span{display:block}
-  .blk{left:calc(var(--sq)*30.5);top:calc(var(--sq)*-4.2)}
-  .under{position:relative;left:auto;top:auto;max-width:34rem;margin-top:clamp(10px,2svh,22px)}
-  .role{font-size:clamp(1.125rem,5.4vw,2rem)}
-  .intro{font-size:clamp(1rem,2.3vw,1.25rem)}
-  .hero .acts{width:auto}
-  .me-photo{position:relative;left:auto;bottom:auto;flex:1 1 0;min-height:0;height:0;align-self:center;max-width:none;margin:max(10px,1.6svh) 0 calc(var(--sq)*-2.5);translate:4% 0;-webkit-mask-image:linear-gradient(#000 74%,transparent 98%);mask-image:linear-gradient(#000 74%,transparent 98%)}
-  .motion .say[data-side]{display:flex}
-  .motion .say[data-side] h3,.say h3{font-size:clamp(2.5rem,min(13vw,8svh),6.5rem)}
-  .motion .say[data-side] p,.say p{margin:clamp(8px,1.4svh,16px) 0 clamp(12px,1.8svh,22px);font-size:clamp(1.0625rem,2.5vw,1.5rem);max-width:30em}
-  .lead h2{font-size:clamp(2.375rem,min(11.2vw,7.4svh),6.5rem)}
-  .lead p{font-size:clamp(1.125rem,2.6vw,1.625rem)}
-  .turn-pin{grid-template-columns:1fr}
-  .sides{order:0}
-  .motion .solid{right:auto;left:50%;top:max(16px,calc((var(--vh) - var(--dock) - 27svh)/2));width:min(108vw,62svh);transform:translate(-50%,calc(-50% + 27svh/2))}
-  .motion .sides li{top:auto;bottom:calc(var(--dock) + 2svh);max-width:calc(100vw - 2*var(--gut));font-size:clamp(1.75rem,min(9.4vw,6.4svh),5rem)}
-  .part{min-height:min(172vw,100svh)}
-  .part img{object-position:var(--tall)}
-  .part picture::after{background:linear-gradient(rgb(0 0 0/.8),rgb(0 0 0/.62) 40%,transparent 64%)}
-  .part.low .text{align-self:start}
-  .text{width:auto;padding-right:calc(var(--gut) - 8px)}
-  .motion .text,.motion .low .text{right:var(--gut);width:auto;top:max(20px,5svh);bottom:auto}
-  .who h3{font-size:clamp(1.25rem,5.2vw,2.25rem)}
-  .line{font-size:clamp(1.875rem,min(10vw,6.6svh),5.5rem)}
-  .more{font-size:clamp(1.0625rem,min(4.6vw,2.6svh),1.75rem)}
-  .flow{font-size:clamp(1.5rem,min(5.8vw,3.9svh),3.25rem)}
-  .motion .edu-copy{right:var(--gut);width:auto;top:max(20px,5svh)}
-  .schools b{font-size:clamp(1.125rem,min(4.7vw,2.6svh),2.125rem)}
-  .stairs{height:min(92vw,52svh)}
-  .letter{font-size:clamp(1.5rem,min(6.6vw,4.4svh),3.5rem)}
-  footer{grid-template-columns:auto auto 1fr;padding-top:clamp(120px,24svh,300px)}
-  .build{grid-column:1/-1;font-size:calc((100vw - 2*var(--gut))/3.56)}
-}
-@media (orientation:portrait) and (max-height:660px){.intro{display:none}.motion .say[data-side] p{font-size:1rem;line-height:1.3}}
-/* The switch sits at the left end of the dock's row, so the dock makes room for it */
-@media (max-width:959px){
-  .dock{left:calc(50% + var(--side)/2 - 6px)}
-  .links a{padding:0 9px}
-  .dock .btn{padding:0 17px}
-}
-@media (max-width:699px){
-  .btn{padding:0 20px}
-  .hero .acts .btn{flex:1;padding:0 6px;font-size:min(1.0625rem,4.3vw)}
-  .dock{width:min(calc(100% - var(--side) - 12px),440px);justify-content:space-between;flex-wrap:wrap;gap:0}
-  .pill{display:none}
-  .dock .me{margin-right:auto}
-  .dock .toggle{display:inline-flex;margin-left:6px;background:var(--press);color:inherit}
-  .drawer{order:-1;width:100%;display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
-  .links{display:grid;min-height:0;overflow:hidden;visibility:hidden;transition:visibility .45s;font-size:1.375rem}
-  .links a{place-items:center start;padding:0 18px}
-  .links [aria-current]{background:var(--press)}
-  .links a:last-child{margin-bottom:8px}
-  .dock.open .drawer{grid-template-rows:1fr}
-  .dock.open .links{visibility:visible}
-}
-@media (max-width:539px){
-  .shows{grid-template-columns:1fr}
-  .contact{padding-block:56px 60px}
-  .letter .btn{width:100%}
-}
-/* ---------- Low screens: a phone on its side, iPhone Duo closed and sideways ---------- */
-@media (orientation:landscape) and (max-height:480px){
-  :root{--dock:64px;--r-ctl:15px}
-  h2{font-size:clamp(2.25rem,12svh,3.5rem)}
-  .under{top:16px}
-  .intro{display:none}
-  .btn,.hero .acts .btn{min-height:44px;padding:0 16px;font-size:.9375rem;flex:none}
-  .say h3{font-size:clamp(1.75rem,5.2vw,3rem)}
-  .say p{font-size:1rem;line-height:1.3;margin:8px 0 12px}
-  .plus{width:36px;height:36px;border-radius:13px}
-  .lead h2{font-size:clamp(2rem,6.4vw,3.5rem)}
-  .motion .edu-copy{top:14px;width:50vw}
-  .schools b{font-size:1rem}
-  .schools{margin-top:8px;gap:0}
-  .schools button{padding:4px 10px 4px 38px}
-  .schools i{width:14px;height:14px;top:7px}
-  .letter{font-size:clamp(1.5rem,3.7vw,2.25rem)}
-  .build{font-size:min(15vw,38svh)}
-  .motion .text,.motion .cap{top:16px}
-  .motion .low .text{top:auto;bottom:14px}
-  .motion .text{width:min(41vw,24rem)}
-  .motion .low .text{bottom:calc(var(--dock) + 8px)}
-  .who{width:max-content}
-  .who h3{font-size:1.1875rem}
-  .who p{margin-top:2px;font-size:.9375rem}
-  .line{margin-top:10px;font-size:clamp(1.375rem,3.9vw,2.125rem)}
-  .more{margin:8px 0 12px;font-size:1rem;line-height:1.3}
-  .text .open{font-size:1rem}
-  .dock{padding:5px;border-radius:20px}
-  .dock .me{width:50px;height:42px}
-  .links a,.pill{height:42px}
-  .dock .btn{min-height:42px}
-}
-@media (max-width:359px){.dock .go{display:none}.dock .toggle{background:var(--ink);color:var(--paper)}}
-@media (orientation:landscape) and (max-height:480px) and (max-width:699px){
-  .hero .acts{flex-direction:column;gap:8px}.me-photo{translate:-30% 0}
-  .build{font-size:min(12.5vw,38svh)}footer{column-gap:28px}
-  .motion .edu-copy{width:68vw}
-  .dock{width:auto;left:auto;right:var(--gut);transform:none;max-width:300px}
-  .dock.away{transform:translateY(190%)}
-  .dock.open{width:260px}
-  .links a{height:40px;font-size:1.125rem}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{transition:none!important}
-}
-@media (prefers-reduced-transparency:reduce){
-  .dock{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
-}
-
-</style>
+<meta name="theme-color" content="#e9e9e9" data-light="#e9e9e9" data-dark="#1d1d1d">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=Inter+Tight:wght@400;500&display=swap">
+<script src="assets/look.js?v=3"></script>
+<link rel="stylesheet" href="assets/look.css?v=3">
+<link rel="stylesheet" href="assets/frame.css?v=3">
+<link rel="stylesheet" href="assets/home.css?v=3">
+<script>/* Known before the first paint: is there motion, are we coming from another page, is this the first visit */
+(d=>{d.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;d.add('motion');let s={};try{s=sessionStorage}catch{}
+if(s.wipe){d.add('wiped');delete s.wipe}else if(!s.seen&&!/^#(projects|about|experience|skills|education|play|contact)$/.test(location.hash)) d.add('loading');
+setTimeout(()=>d.remove('loading','wiped'),6000)})(document.documentElement.classList)</script>
 </head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="plus" viewBox="0 0 14 14"><path fill="currentColor" d="M6 0h2v6h6v2H8v6H6V8H0V6h6z"/></symbol></svg>
+<body data-view="home">
+<a class="skip mono" href="#projects">Go to projects</a>
+<header class="top">
+  <a class="me" href="#home" aria-label="Logesh Kannan, home"><svg viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM4 0h1v1h-1zM4 1h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM4 5h1v1h-1zM4 6h1v1h-1zM5 3h1v1h-1zM6 2h1v1h-1zM6 4h1v1h-1zM7 1h1v1h-1zM7 5h1v1h-1zM8 0h1v1h-1zM8 6h1v1h-1z"/></svg><span>Logesh<br>Kannan</span></a>
+  <nav class="tags" aria-label="Main"><a href="#projects" data-roll>Projects</a><a href="#about" data-roll>About</a><a href="#contact" data-roll>Contact</a></nav>
+</header>
+
+<div class="stage"><img class="haze" src="media/logesh.webp" width="900" height="923" alt=""><canvas aria-hidden="true"></canvas><span class="corner" aria-hidden="true">Logesh Kannan</span></div>
+<div class="tools">
+  <button class="depth" type="button" role="switch" aria-checked="true" aria-label="3D"><span aria-hidden="true">Flat</span><span aria-hidden="true">3D</span></button>
+  <a class="btn" href="#contact"><span class="pics" aria-hidden="true"><img src="media/YdyqDA2kzDFHxrpGjyrdrDNqO34.jpg" alt="" style="--i:0"><img src="media/mK3PcWFdYe97kEIdU4wUEF8Xmg.jpg" alt="" style="--i:1"><img src="media/iI7MuXdTRG1eGCpG9Ih5PLHE8.jpg" alt="" style="--i:2"><img src="media/5mpPrKxxurdCmPtFE6pZYw8YxA.jpg" alt="" style="--i:3"><img src="media/01v5raMuDQblfyADtnlVRpoaeI.jpg" alt="" style="--i:4"><img src="media/hxK60HNQcWVdUqcdImRyydX3U.jpg" alt="" style="--i:5"></span><span data-roll>Get in touch</span></a>
+</div>
 
 <main>
-<section class="stage" id="home">
-  <div class="pin">
-    <div class="hero">
-      <img class="me-photo" src="media/logesh.webp" alt="Logesh Kannan in a white dinner jacket with black lapels, looking left">
-      <h1 aria-label="Logesh Kannan"><span>LOGESH</span> <span>KANNAN</span><i class="blk" aria-hidden="true"></i></h1>
-      <div class="under">
-        <p class="role px-type">Founder, builder, executor</p>
-        <p class="intro">I turn data into decisions and ideas into systems that perform at scale.</p>
-        <div class="acts"><a class="btn" href="#projects">See projects</a><a class="btn quiet" href="#contact">Get in touch</a></div>
-      </div>
-    </div>
-    <div class="work"><span class="anchor" id="projects"></span>
-      <h2>PROJECTS</h2>
-      <ul class="shows">
-      <li class="show"><div class="pane"><img class="dim" loading="lazy" src="media/YdyqDA2kzDFHxrpGjyrdrDNqO34.jpg" alt=""></div><a class="say" href="projects/veloxa.html"><h3>Veloxa</h3><p>Fashion quick commerce. It recommends one complete outfit that fits you, then delivers it within minutes.</p><span class="open"><span class="plus"><svg width="14" height="14" aria-hidden="true"><use href="#plus"/></svg></span>Open Veloxa</span></a></li>
-      <li class="show"><div class="pane pale"><img loading="lazy" src="media/mK3PcWFdYe97kEIdU4wUEF8Xmg.jpg" alt=""></div><a class="say" href="projects/sovereign.html"><h3>Sovereign</h3><p>A trading engine that executes on rules, so fear and greed stay out of it.</p><span class="open"><span class="plus"><svg width="14" height="14" aria-hidden="true"><use href="#plus"/></svg></span>Open Sovereign</span></a></li>
-      <li class="show"><div class="pane"><img class="dim" loading="lazy" src="media/iI7MuXdTRG1eGCpG9Ih5PLHE8.jpg" alt=""></div><a class="say" href="projects/personax.html"><h3>PersonaX</h3><p>Customer personas that update themselves as people’s behavior changes.</p><span class="open"><span class="plus"><svg width="14" height="14" aria-hidden="true"><use href="#plus"/></svg></span>Open PersonaX</span></a></li>
-      <li class="show"><div class="pane pale"><img loading="lazy" src="media/5mpPrKxxurdCmPtFE6pZYw8YxA.jpg" alt=""></div><a class="say" href="projects/retainiq.html"><h3>RetainIQ</h3><p>Spots customers who are drifting away and says what to do about it.</p><span class="open"><span class="plus"><svg width="14" height="14" aria-hidden="true"><use href="#plus"/></svg></span>Open RetainIQ</span></a></li>
-      <li class="show"><div class="pane pale"><img loading="lazy" src="media/01v5raMuDQblfyADtnlVRpoaeI.jpg" alt=""></div><a class="say" href="projects/dropagent.html"><h3>DropAgent</h3><p>Runs sourcing, orders and customer messages for dropshipping stores.</p><span class="open"><span class="plus"><svg width="14" height="14" aria-hidden="true"><use href="#plus"/></svg></span>Open DropAgent</span></a></li>
-      <li class="show"><div class="pane"><img loading="lazy" src="media/hxK60HNQcWVdUqcdImRyydX3U.jpg" alt=""></div><a class="say" href="projects/narrateai.html"><h3>NarrateAI</h3><p>Turns dense reports and data into a clear, structured story.</p><span class="open"><span class="plus"><svg width="14" height="14" aria-hidden="true"><use href="#plus"/></svg></span>Open NarrateAI</span></a></li>
-      </ul>
-    </div>
-    <div class="lead"><span class="anchor" id="about"></span>
-      <h2>I’m an entrepreneur. I build systems that perform, adapt and scale<i class="stop"></i></h2>
-      <p><span><b>19+</b> projects executed</span><span><b>2+</b> ventures built</span></p>
-    </div>
+<section class="view home" id="home" aria-label="Logesh Kannan" tabindex="-1">
+  <img class="plain" src="media/logesh.webp" alt="">
+  <h1 aria-label="Logesh Kannan"><span class="n" aria-hidden="true"><span>Logesh</span></span><span class="n" aria-hidden="true"><span>Kannan<i class="stop"></i></span></span></h1>
+  <p class="role">Founder, builder, executor</p>
+  <a class="mail-top mono" href="mailto:logeshkannan19@gmail.com">logeshkannan19@gmail.com</a>
+  <div class="social mono"><a href="https://www.linkedin.com/in/logeshkannana/">LinkedIn</a><a href="https://github.com/logeshkannan19">GitHub</a><a href="https://x.com/LOGESHx7">X</a></div>
+  <div class="end mono"><a href="#projects">Scroll to projects</a><small class="mono">© 2026</small></div>
+</section>
+
+<section class="view panel projects" id="projects" aria-label="Projects" tabindex="-1">
+  <h2 class="read">Projects</h2>
+  <article class="card" id="p-veloxa"><a href="projects/veloxa.html"><span class="shot" data-veil data-film="film/veloxa-land.mp4"><img src="media/YdyqDA2kzDFHxrpGjyrdrDNqO34.jpg" alt=""><span class="go mono" aria-hidden="true"><i>Open Veloxa</i></span></span><span class="row"><h3>Veloxa</h3><p>Fashion quick commerce. It recommends one complete outfit that fits you, then delivers it within minutes.</p><b>1/6</b></span></a></article>
+  <article class="card" id="p-sovereign"><a href="projects/sovereign.html"><span class="shot" data-veil data-film="film/sovereign-land.mp4"><img loading="lazy" src="media/mK3PcWFdYe97kEIdU4wUEF8Xmg.jpg" alt=""><span class="go mono" aria-hidden="true"><i>Open Sovereign</i></span></span><span class="row"><h3>Sovereign</h3><p>A trading engine that executes on rules, so fear and greed stay out of it.</p><b>2/6</b></span></a></article>
+  <article class="card" id="p-personax"><a href="projects/personax.html"><span class="shot" data-veil data-film="film/personax-land.mp4"><img loading="lazy" src="media/iI7MuXdTRG1eGCpG9Ih5PLHE8.jpg" alt=""><span class="go mono" aria-hidden="true"><i>Open PersonaX</i></span></span><span class="row"><h3>PersonaX</h3><p>Customer personas that update themselves as people’s behavior changes.</p><b>3/6</b></span></a></article>
+  <article class="card" id="p-retainiq"><a href="projects/retainiq.html"><span class="shot" data-veil data-film="film/retainiq-land.mp4"><img loading="lazy" src="media/5mpPrKxxurdCmPtFE6pZYw8YxA.jpg" alt=""><span class="go mono" aria-hidden="true"><i>Open RetainIQ</i></span></span><span class="row"><h3>RetainIQ</h3><p>Spots customers who are drifting away and says what to do about it.</p><b>4/6</b></span></a></article>
+  <article class="card" id="p-dropagent"><a href="projects/dropagent.html"><span class="shot" data-veil data-film="film/dropagent-land.mp4"><img loading="lazy" src="media/01v5raMuDQblfyADtnlVRpoaeI.jpg" alt=""><span class="go mono" aria-hidden="true"><i>Open DropAgent</i></span></span><span class="row"><h3>DropAgent</h3><p>Runs sourcing, orders and customer messages for dropshipping stores.</p><b>5/6</b></span></a></article>
+  <article class="card" id="p-narrateai"><a href="projects/narrateai.html"><span class="shot" data-veil data-film="film/narrateai-land.mp4"><img loading="lazy" src="media/hxK60HNQcWVdUqcdImRyydX3U.jpg" alt=""><span class="go mono" aria-hidden="true"><i>Open NarrateAI</i></span></span><span class="row"><h3>NarrateAI</h3><p>Turns dense reports and data into a clear, structured story.</p><b>6/6</b></span></a></article>
+  <a class="after" href="#about"><h2 data-rise>About</h2></a>
+</section>
+
+<section class="view panel night about" id="about" aria-label="About" tabindex="-1">
+  <div class="part intro" data-show="face" data-cap="Logesh Kannan">
+    <div class="duo"><span></span><div><p class="say">I’m an entrepreneur. I build systems that perform, adapt and scale.</p><div class="links mono"><a class="link" href="https://www.linkedin.com/in/logeshkannana/">LinkedIn</a><a class="link" href="https://github.com/logeshkannan19">GitHub</a><a class="link" href="https://x.com/LOGESHx7">X</a></div></div></div>
+    <h2 data-rise>Logesh Kannan</h2>
   </div>
-</section>
-
-<div class="night">
-<section aria-label="What I do">
-  <div class="turn">
-    <div class="turn-pin">
-      <div class="solid"><img class="lt" loading="lazy" src="media/lk-light/23.webp" alt="A sculpture of square blocks. From the front it reads L, from the side it reads K."><img class="dk" loading="lazy" src="media/lk/23.webp" alt="A sculpture of square blocks. From the front it reads L, from the side it reads K."></div>
-      <ol class="sides px-type"><li>On one side,<br>data.</li><li>On the other,<br>business.</li><li>I build the technology where they meet.</li></ol>
-    </div>
+  <div class="part who" data-show="t:19+" data-cap="Projects executed">
+    <div class="shot" data-veil><img loading="lazy" src="media/logesh.webp" alt="Logesh Kannan in a white dinner jacket with black lapels, looking left"></div>
+    <div class="txt"><div class="say"><p>On one side, data.</p><p>On the other, business.</p><p>I build the technology where they meet.</p></div>
+    <div class="facts2"><p><b>19+</b><span>projects executed</span></p><p><b>2+</b><span>ventures built</span></p></div></div>
   </div>
-</section>
-
-<section class="exp" id="experience">
-  <div class="exp-pin">
-  <canvas class="years" aria-hidden="true"></canvas>
-  <div class="cap"><h2>EXPERIENCE</h2></div>
-  <div class="steps dots" role="group" aria-label="Choose a year"><button type="button" aria-label="Show 2020, proprietary trading firm"><i></i></button><button type="button" aria-label="Show 2023, Zyra Commerce"><i></i></button><button type="button" aria-label="Show 2025, Veloxa"><i></i></button></div>
-  <ol class="story">
-    <li class="part low" data-years="2020 2022" style="--at:0% 100%;--tall:30% 60%">
-      <picture><source media="(orientation:portrait),(max-width:579px)" srcset="media/story-2020-tall.webp"><img loading="lazy" src="media/story-2020.webp" alt="A falling price chart glowing on a dark trading screen"></picture>
-      <div class="text">
-        <div class="who"><h3>Proprietary trading firm</h3><p>Trader, 2020 to 2022</p></div>
-        <p class="line px-type">First, I learned to set limits.</p>
-        <p class="more">I protected capital first, kept every trade inside a defined limit, and decided from data even under pressure.</p>
-        <a class="open" href="projects/sovereign.html"><span class="plus"><svg width="14" height="14" aria-hidden="true"><use href="#plus"/></svg></span>See Sovereign</a>
-      </div>
-    </li>
-    <li class="part" data-years="2023 2024" style="--at:100% 50%;--tall:55% 60%">
-      <picture><source media="(orientation:portrait),(max-width:579px)" srcset="media/story-2023-tall.webp"><img loading="lazy" src="media/story-2023.webp" alt="Parcels stacked on tall warehouse shelves"></picture>
-      <div class="text">
-        <div class="who"><h3>Zyra Commerce</h3><p>Founder and operator, 2023 to 2024</p></div>
-        <p class="line px-type">Then I learned to run the whole operation.</p>
-        <p class="more">I took it from concept to daily operation, built AI into the product workflows, and kept improving what I measured.</p>
-        <a class="open" href="projects/dropagent.html"><span class="plus"><svg width="14" height="14" aria-hidden="true"><use href="#plus"/></svg></span>See DropAgent</a>
-      </div>
-    </li>
-    <li class="part" data-years="2025 2026" style="--at:80% 62%;--tall:52% 70%">
-      <picture><source media="(orientation:portrait),(max-width:579px)" srcset="media/story-2025-tall.webp"><img loading="lazy" src="media/story-2025.webp" alt="A delivery rider speeding along a golden street at night"></picture>
-      <div class="text">
-        <div class="who"><h3>Veloxa</h3><p>Founder, 2025 to present</p></div>
-        <p class="line px-type">Now I’m building for speed.</p>
-        <p class="more">One complete outfit that fits you, at your door within minutes. I oversee it end to end, from design to deployment.</p>
-        <a class="open" href="projects/veloxa.html"><span class="plus"><svg width="14" height="14" aria-hidden="true"><use href="#plus"/></svg></span>See Veloxa</a>
-      </div>
-    </li>
-  </ol>
-  </div>
-</section>
-
-<section class="skills wrap" id="skills">
-  <h2>SKILLS</h2>
-  <p class="flow" data-lit><b>Data and engineering</b> with Python, SQL, ETL pipelines and data modeling. <b>Machine learning</b> with Scikit-learn, predictive models, NLP and model deployment. <b>Analytics</b> with Power BI, Tableau, KPI dashboards and A/B testing. <b>Logistics</b> with supply chain, inventory systems, route optimization and ERP. <b>Strategy</b> with founding, product ops, go-to-market and growth systems.</p>
-</section>
-
-<div class="rise">
-<section class="edu" id="education"><div class="edu-pin">
-  <canvas class="stairs" aria-hidden="true"></canvas>
-  <div class="edu-copy">
-    <h2>EDUCATION</h2>
-    <ol class="schools">
-      <li style="--c:var(--s3)"><button type="button" class="been" aria-current="true"><i></i><b>Middlesex University Dubai, UAE</b><span>2026 to 2027</span></button></li>
-      <li style="--c:var(--s2)"><button type="button" class="been"><i></i><b>Vellore Institute of Technology, Vellore</b><span>2020 to 2025</span></button></li>
-      <li style="--c:var(--s1)"><button type="button" class="been"><i></i><b>Paavai Vidhyashram CBSE School, Salem</b><span>2014 to 2020</span></button></li>
+  <section class="part" id="experience"><h2 class="head-line" data-rise>Experience</h2>
+    <article class="job" data-show="t:20|20" data-cap="Proprietary trading firm">
+      <picture class="shot" data-veil style="--at:0% 100%;--tall:30% 60%"><source media="(orientation:portrait),(max-width:579px)" srcset="media/story-2020-tall.webp"><img loading="lazy" src="media/story-2020.webp" alt="A falling price chart glowing on a dark trading screen"></picture>
+      <div class="duo"><div><p class="line">First, I learned to set limits.</p><h3>Proprietary trading firm</h3><p>Trader, 2020 to 2022</p></div><div><p>I protected capital first, kept every trade inside a defined limit, and decided from data even under pressure.</p><a class="link" href="projects/sovereign.html">See Sovereign</a></div></div>
+    </article>
+    <article class="job" data-show="t:20|23" data-cap="Zyra Commerce">
+      <picture class="shot" data-veil style="--at:100% 50%;--tall:55% 60%"><source media="(orientation:portrait),(max-width:579px)" srcset="media/story-2023-tall.webp"><img loading="lazy" src="media/story-2023.webp" alt="Parcels stacked on tall warehouse shelves"></picture>
+      <div class="duo"><div><p class="line">Then I learned to run the whole operation.</p><h3>Zyra Commerce</h3><p>Founder and operator, 2023 to 2024</p></div><div><p>I took it from concept to daily operation, built AI into the product workflows, and kept improving what I measured.</p><a class="link" href="projects/dropagent.html">See DropAgent</a></div></div>
+    </article>
+    <article class="job" data-show="t:20|25" data-cap="Veloxa">
+      <picture class="shot" data-veil style="--at:80% 62%;--tall:52% 70%"><source media="(orientation:portrait),(max-width:579px)" srcset="media/story-2025-tall.webp"><img loading="lazy" src="media/story-2025.webp" alt="A delivery rider speeding along a golden street at night"></picture>
+      <div class="duo"><div><p class="line">Now I’m building for speed.</p><h3>Veloxa</h3><p>Founder, 2025 to present</p></div><div><p>One complete outfit that fits you, at your door within minutes. I oversee it end to end, from design to deployment.</p><a class="link" href="projects/veloxa.html">See Veloxa</a></div></div>
+    </article>
+  </section>
+  <section class="part" id="skills"><h2 class="head-line" data-rise>Skills</h2>
+    <div class="skill" data-show="s:cube" data-cap="Data and engineering"><canvas class="wire" data-wire="cube" aria-hidden="true"></canvas><div><h3>Data and engineering</h3><ul class="mono"><li>Python</li><li>SQL</li><li>ETL pipelines</li><li>Data modeling</li></ul></div></div>
+    <div class="skill" data-show="s:gem" data-cap="Machine learning"><canvas class="wire" data-wire="gem" aria-hidden="true"></canvas><div><h3>Machine learning</h3><ul class="mono"><li>Scikit-learn</li><li>Predictive models</li><li>NLP</li><li>Model deployment</li></ul></div></div>
+    <div class="skill" data-show="s:bars" data-cap="Analytics"><canvas class="wire" data-wire="bars" aria-hidden="true"></canvas><div><h3>Analytics</h3><ul class="mono"><li>Power BI</li><li>Tableau</li><li>KPI dashboards</li><li>A/B testing</li></ul></div></div>
+    <div class="skill" data-show="s:loop" data-cap="Logistics"><canvas class="wire" data-wire="loop" aria-hidden="true"></canvas><div><h3>Logistics</h3><ul class="mono"><li>Supply chain</li><li>Inventory systems</li><li>Route optimization</li><li>ERP</li></ul></div></div>
+    <div class="skill" data-show="s:diamond" data-cap="Strategy"><canvas class="wire" data-wire="diamond" aria-hidden="true"></canvas><div><h3>Strategy</h3><ul class="mono"><li>Founding</li><li>Product ops</li><li>Go-to-market</li><li>Growth systems</li></ul></div></div>
+  </section>
+  <section class="part" id="education"><h2 class="head-line" data-rise>Education</h2>
+    <ol>
+    <li class="school" data-show="t:26|27" data-cap="Middlesex University"><h3>Middlesex University Dubai, UAE</h3><div><p>2026 to 2027</p><div class="terms" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i></div></div></li>
+    <li class="school" data-show="t:20|25" data-cap="Vellore Institute of Technology"><h3>Vellore Institute of Technology, Vellore</h3><div><p>2020 to 2025</p><div class="terms" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></div></div></li>
+    <li class="school" data-show="t:14|20" data-cap="Paavai Vidhyashram"><h3>Paavai Vidhyashram CBSE School, Salem</h3><div><p>2014 to 2020</p><div class="terms" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i></div></div></li>
     </ol>
-  </div>
-</div></section>
+  </section>
+  <a class="part run-on" href="#contact" data-show="t:Let’s|build." data-cap="Let’s build" aria-label="Get in touch"><div aria-hidden="true"><span>Get in touch</span><i><img loading="lazy" src="media/logesh.webp" alt=""></i><span>Get in touch</span><i><img loading="lazy" src="media/logesh.webp" alt=""></i><span>Get in touch</span><i><img loading="lazy" src="media/logesh.webp" alt=""></i><span>Get in touch</span><i><img loading="lazy" src="media/logesh.webp" alt=""></i></div></a>
+  <section class="part play" id="play" data-show="t:0" data-cap="Score" aria-label="Snake, a small game">
+    <canvas width="600" height="600" role="img" aria-label="Snake game board" tabindex="0"></canvas>
+    <div class="side"><h3>Ready to play?</h3>
+      <div class="acts"><button class="btn start" type="button">Start</button><button class="btn again" type="button">Reset</button></div>
+      <div class="keys"><span></span><button type="button" data-k="0,-1" aria-label="Up"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 1h1v1h1v1h1v1H1V3h1V2h1z"/></svg></button><span></span><button type="button" data-k="-1,0" aria-label="Left"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1v5H3V5H2V4H1V3h1V2h1V1z"/></svg></button><button type="button" data-k="0,1" aria-label="Down"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h5v1H5v1H4v1H3V5H2V4H1z"/></svg></button><button type="button" data-k="1,0" aria-label="Right"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 1h1v1h1v1h1v1H5v1H4v1H3z"/></svg></button></div>
+      <dl class="mono"><div><dt>Score</dt><dd class="score">0</dd></div><div><dt>Level</dt><dd class="level">1</dd></div><div><dt>Best</dt><dd class="best">0</dd></div></dl>
+    </div>
+  </section>
+  <footer class="foot"><small>© 2026 Logesh Kannan A. All rights reserved.</small></footer>
+</section>
 
-<section class="contact"><span class="anchor" id="contact"></span>
-  <div class="talk">
-    <h2>GET IN TOUCH</h2>
-    <div class="side"><p class="lede">Only serious ideas.</p><a class="mail px-type" href="mailto:logeshkannan19@gmail.com">logeshkannan19@gmail.com</a></div>
-  </div>
-  <form class="letter" novalidate>
-    <div class="field"><div class="row"><label for="f-who">Hi Logesh, I’m</label><input id="f-who" name="name" autocomplete="name" placeholder="your name" required aria-describedby="e-who"></div><p class="err" id="e-who"><span></span></p></div>
-    <div class="field" role="radiogroup" aria-labelledby="l-topic"><div class="row"><span id="l-topic">I want to talk about</span><div class="chips">
+<section class="view panel night talk" id="contact" aria-label="Contact" tabindex="-1">
+  <div class="part">
+    <h2 data-rise>Get in touch</h2>
+    <div class="side"><p class="say">Only serious ideas.</p><a class="link" href="mailto:logeshkannan19@gmail.com">logeshkannan19@gmail.com</a></div>
+    <form class="letter" novalidate>
+    <div class="field"><div class="row2"><label for="f-who">Hi Logesh, I’m</label><input id="f-who" name="name" autocomplete="name" placeholder="your name" required aria-describedby="e-who"></div><p class="err" id="e-who"><span></span></p></div>
+    <div class="field" role="radiogroup" aria-labelledby="l-topic"><div class="row2"><span id="l-topic">I want to talk about</span><div class="chips">
       <label><input type="radio" id="f-topic-1" name="topic" value="Data"><span>data</span></label><label><input type="radio" id="f-topic-2" name="topic" value="AI"><span>AI</span></label><label><input type="radio" id="f-topic-3" name="topic" value="Commerce"><span>commerce</span></label><label><input type="radio" id="f-topic-4" name="topic" value="Trading"><span>trading</span></label><label><input type="radio" id="f-topic-5" name="topic" value="Something else"><span>something else</span></label>
     </div></div></div>
-    <div class="field"><div class="row"><label for="f-idea">Here’s what I want to build:</label><textarea id="f-idea" name="message" rows="2" placeholder="your idea" required aria-describedby="e-idea"></textarea></div><p class="err" id="e-idea"><span></span></p></div>
-    <div class="field"><div class="row"><label for="f-mail">Write back to me at</label><input id="f-mail" type="email" name="email" autocomplete="email" inputmode="email" placeholder="your email" required aria-describedby="e-mail"></div><p class="err" id="e-mail"><span></span></p></div>
-    <button class="btn">Write the email</button>
+    <div class="field"><div class="row2"><label for="f-idea">Here’s what I want to build:</label><textarea id="f-idea" name="message" rows="2" placeholder="your idea" required aria-describedby="e-idea"></textarea></div><p class="err" id="e-idea"><span></span></p></div>
+    <div class="field"><div class="row2"><label for="f-mail">Write back to me at</label><input id="f-mail" type="email" name="email" autocomplete="email" inputmode="email" placeholder="your email" required aria-describedby="e-mail"></div><p class="err" id="e-mail"><span></span></p></div>
+    <button class="btn"><span data-roll>Write the email</span></button>
     <p class="err" id="e-form" role="alert"><span></span></p>
   </form>
-  <div class="done" tabindex="-1" hidden>
-    <div class="icon" data-icon="..........#/.........##/#.......##./##.....##../.##...##.../..##.##..../...###....."></div>
-    <h3></h3><p></p>
-    <div class="acts"><button class="btn copy" type="button">Copy the message</button><button class="btn quiet again" type="button">Edit the letter</button></div>
+    <div class="done" tabindex="-1" hidden><h3></h3><p></p><div class="acts"><button class="btn copy" type="button">Copy the message</button><button class="btn quiet edit" type="button">Edit the letter</button></div></div>
   </div>
+  <footer class="foot"><small>© 2026 Logesh Kannan A. All rights reserved.</small><span class="mono"><a class="link" href="https://www.linkedin.com/in/logeshkannana/">LinkedIn</a>&ensp;<a class="link" href="https://github.com/logeshkannan19">GitHub</a>&ensp;<a class="link" href="https://x.com/LOGESHx7">X</a></span></footer>
 </section>
-</div>
-
-<footer id="end">
-  <canvas class="yard" aria-hidden="true"></canvas>
-  <h2 class="build" aria-label="Let’s build.">LET’S<br>BUILD.</h2>
-  <ul class="px-type"><li><a href="#projects">Projects</a></li><li><a href="#about">About</a></li><li><a href="#experience">Experience</a></li><li><a href="#education">Education</a></li></ul>
-  <ul class="px-type"><li><a href="https://www.linkedin.com/in/logeshkannana/">LinkedIn</a></li><li><a href="https://github.com/logeshkannan19">GitHub</a></li><li><a href="https://x.com/LOGESHx7">X</a></li></ul>
-  <small>© 2026 Logesh Kannan A. All rights reserved.</small>
-</footer>
-</div>
 </main>
+<nav class="names" aria-label="All projects" hidden><a href="projects/veloxa.html" data-for="p-veloxa">Veloxa</a><a href="projects/sovereign.html" data-for="p-sovereign">Sovereign</a><a href="projects/personax.html" data-for="p-personax">PersonaX</a><a href="projects/retainiq.html" data-for="p-retainiq">RetainIQ</a><a href="projects/dropagent.html" data-for="p-dropagent">DropAgent</a><a href="projects/narrateai.html" data-for="p-narrateai">NarrateAI</a></nav>
 
-<nav class="dock" aria-label="Main">
-  <a class="me" href="#home" aria-label="Back to top">LK</a>
-  <div class="drawer"><div class="links" id="links"><i class="pill"></i><a href="#projects">Projects</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#education">Education</a></div></div>
-  <a class="btn go" href="#contact">Contact</a>
-  <button class="btn toggle" aria-expanded="false" aria-controls="links">Menu</button>
-</nav>
+<div class="load mono" aria-hidden="true"><span>Loading</span><div><svg viewBox="0 0 100 100"><rect x=".5" y=".5" width="99" height="99" stroke-width=".6"/><rect class="run" x="0" y="0" width="100" height="100" pathLength="100"/></svg><b>0%</b></div><span>Loading</span></div>
 
-<script>
-/* Paste a form service address here (Formspree, Getform, Basin...) and the form sends by itself.
-   While it is empty, the form opens a ready-written email in the visitor's own email app. */
-const SEND_TO = '';
-const MY_EMAIL = 'logeshkannan19@gmail.com';
-
-const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const root=document.documentElement, moving=root.classList.contains('motion');
-const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), part=(p,a,b)=>clamp((p-a)/(b-a));
-const ease=t=>t*t*(3-2*t), out=t=>1-(1-t)**3, mod=(n,m)=>((n%m)+m)%m;
-const noise=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-const dpr=()=>Math.min(devicePixelRatio||1,2);
-let PAPER,INK; const tone=()=>{const c=getComputedStyle(root);PAPER=c.getPropertyValue('--paper').trim();INK=c.getPropertyValue('--ink').trim();if(PAPER==='#fff')PAPER='#ffffff';if(PAPER==='#000')PAPER='#000000'};
-tone(); Look.on(tone);
-const BLOCK='#0b45ff', hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), blend=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(' ')+')';
-
-/* ---------- Pixel type: every letter is rebuilt from the squares it is made of ----------
-   The typeface sits on a 5x7 grid, one square = 0.1em, first square 0.05em in, ascent 1.1em. */
-const glyphs={};
-function glyph(ch){
-  if(glyphs[ch]) return glyphs[ch];
-  const c=document.createElement('canvas'); c.width=60; c.height=100;
-  const x=c.getContext('2d',{willReadFrequently:true}); x.font='500 100px "LK Pixel"'; x.fillText(ch,0,80);
-  const d=x.getImageData(0,0,60,100).data, cells=[];
-  for(let r=-2;r<8;r++) for(let k=0;k<6;k++){
-    const px=10+k*10, py=80-r*10-5;
-    if(px<60&&d[(py*60+px)*4+3]>127) cells.push([k,r]);
-  }
-  return glyphs[ch]=cells;
-}
-class Cells{
-  constructor(el,{reach=1.6,bitmap}={}){
-    Object.assign(this,{el,reach,bitmap,t:-1,list:[]});
-    this.cv=document.createElement('canvas'); this.cv.className='cells'; this.cv.setAttribute('aria-hidden','true');
-    el.append(this.cv); this.ctx=this.cv.getContext('2d'); this.measure();
-  }
-  measure(){
-    const h=this.el.getBoundingClientRect(), D=dpr(), raw=[]; let size;
-    if(!h.width) return;
-    if(this.bitmap){
-      const r=$('svg',this.el).getBoundingClientRect(); size=r.width/11;
-      this.bitmap.split('/').forEach((row,y)=>[...row].forEach((c,x)=>c==='#'&&raw.push([r.left-h.left+x*size,r.top-h.top+y*size])));
-    }else{
-      const fs=parseFloat(getComputedStyle(this.el).fontSize), walk=document.createTreeWalker(this.el,NodeFilter.SHOW_TEXT), rg=document.createRange(); size=fs*.1;
-      for(let n;n=walk.nextNode();) [...n.data].forEach((ch,i)=>{
-        if(!ch.trim()) return;
-        rg.setStart(n,i); rg.setEnd(n,i+1); const r=rg.getClientRects()[0]; if(!r) return;
-        const x0=r.left-h.left+fs*.05, base=r.top-h.top+r.height/2+fs*.4;
-        glyph(ch).forEach(([k,row])=>raw.push([x0+k*size,base-(row+1)*size]));
-      });
-    }
-    const pad=size*this.reach*5, w=h.width+2*pad, H=h.height+2*pad;
-    Object.assign(this,{size,D}); Object.assign(this.cv.style,{left:-pad+'px',top:-pad+'px',width:w+'px',height:H+'px'});
-    this.cv.width=Math.round(w*D); this.cv.height=Math.round(H*D);
-    this.list=raw.map(([x,y],i)=>{const n=i+1, ang=noise(n)*6.283, far=(.35+noise(n+.5))*pad; return {x:x+pad,y:y+pad,dx:Math.cos(ang)*far,dy:Math.sin(ang)*far,d:noise(n+.25)}});
-    const inkOf=this.bitmap?$('svg',this.el):this.el;
-    inkOf.classList.remove('drawn'); this.color=getComputedStyle(this.el).color; inkOf.classList.add('drawn');
-    const t=this.t; this.t=-1; this.draw(t<0?0:t);
-  }
-  draw(t){
-    if(t===this.t) return; this.t=t;
-    const {ctx:c,D,size:s}=this; c.clearRect(0,0,this.cv.width,this.cv.height);
-    if(t<=0) return;
-    c.fillStyle=this.color;
-    for(const q of this.list){
-      const l=clamp(t*1.7-q.d*.7); if(l<=0) continue;
-      const k=1-out(l), step=s/2;                       // squares hop between grid positions, like the type itself
-      const x=q.x+(k?Math.round(q.dx*k/step)*step:0), y=q.y+(k?Math.round(q.dy*k/step)*step:0);
-      c.globalAlpha=Math.min(1,l*3);
-      const a=Math.round(x*D), b=Math.round(y*D);
-      c.fillRect(a,b,Math.round((x+s)*D)-a,Math.round((y+s)*D)-b);
-    }
-    c.globalAlpha=1;
-  }
-}
-
-/* Icons come from the same grid */
-$$('[data-icon]').forEach(el=>{
-  let d=''; el.dataset.icon.split('/').forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='#')d+=`M${x} ${y}h1v1h-1z`}));
-  el.innerHTML=`<svg viewBox="0 0 11 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
-});
-
-/* ---------- Scroll engine: each scene maps a stretch of the page to 0..1 ---------- */
-const scenes=[]; let vh=innerHeight, maxY=0, raf=0, prev=0;
-const topOf=el=>{let y=0;for(;el;el=el.offsetParent)y+=el.offsetTop;return y};
-const enter=(el,a=.98,b=.6)=>()=>{const y=topOf(el);return[y-vh*a,y-vh*b]};
-const scene=(range,draw)=>scenes.push({range,draw,cur:-1,a:0,b:1});
-function measure(){
-  vh=root.classList.contains('motion')?$('.pin').clientHeight:innerHeight;
-  layout.forEach(f=>f());
-  maxY=root.scrollHeight-innerHeight;
-  scenes.forEach(s=>{let [a,b]=s.range(); if(b>maxY){a-=Math.min(b-maxY,vh*.3);b=maxY} s.a=Math.min(a,b-40); s.b=b; s.dirty=true});
-  wake();
-}
-/* A change of look repaints everything in the same step, so the new picture is whole when it opens */
-const now2=()=>{measure();cancelAnimationFrame(raf);raf=0;frame(performance.now())};
-function wake(){if(!raf){prev=performance.now();raf=requestAnimationFrame(frame)}}
-const soft=matchMedia('(pointer:fine)').matches?11:26;   // wheel steps get smoothed, touch already is
-function frame(t){
-  const f=1-Math.exp(-Math.min((t-prev)/1000,.05)*soft); prev=t; raf=0; let busy=false;
-  const y=scrollY;
-  for(const s of scenes){
-    const goal=clamp((y-s.a)/(s.b-s.a)); let n=s.cur<0?goal:s.cur+(goal-s.cur)*f;
-    if(Math.abs(goal-n)<.0006) n=goal; else busy=true;
-    if(n!==s.cur||s.dirty){s.cur=n;s.dirty=false;s.draw(n)}
-  }
-  where(y); if(busy) wake();
-}
-const layout=[];
-
-/* ---------- Education: one step for every year ----------
-   The block hops up the stairs, one hop per year from 2014 to 2027. Every step it lands on fills, darker for each school. */
-const stairs=$('.stairs'), schools=$$('.schools button'), climb=(()=>{
-  const g=stairs.getContext('2d'), N=14, FIRST=2014, START=[0,6,12];                    // the first step of each school, oldest first
-  let flights; const WHITE=[255,255,255], BLACK=[0,0,0], BLUE=hex(BLOCK), dress=()=>{const s=getComputedStyle(root); flights=['--s1','--s2','--s3'].map(n=>{const c=s.getPropertyValue(n).trim(), rgb=hex(c), sum=rgb[0]+rgb[1]+rgb[2]; return {c,rgb,on:sum>330?'#000':'#fff'}})}; dress(); Look.on(dress);
-  let W=0,H=0,D=1,A,B, cur=-1, at={x:0,y:0,q:0}; const flightOf=i=>i<START[1]?0:i<START[2]?1:2;
-  function plan(){
-    W=stairs.clientWidth; H=stairs.clientHeight; D=dpr(); stairs.width=Math.round(W*D); stairs.height=Math.round(H*D);
-    const copy=$('.edu-copy'), over=moving, small=tall.matches, dock=over?parseFloat(getComputedStyle(root).getPropertyValue('--dock')):24, gut=parseFloat(getComputedStyle(root).fontSize)*1.2+(over?8:0);
-    const low=over?copy.offsetTop+copy.offsetHeight:0, side=over&&!small?copy.offsetLeft+$('.schools').offsetWidth:0;
-    const s1=small?W*.2:Math.min(W*.105,H*(over&&H<480?.15:.21)), ax=W*(small?.52:over&&H<480?.74:.63); let r1=s1*(small?.6:.5), ay=small?low+(H-dock-low)*.62:H*.6;
-    if(over) small?r1=Math.min(r1,Math.max(s1*.15,(ay-low-s1*.4)/((W-ax)/s1+1.3))):ay=Math.max(ay,low+s1*.45+r1*Math.max(0,(side-ax)/s1+1.3));     // the steps ahead stay below the words
-    A={s:s1,r:r1,x:ax,y:ay};
-    const s2=(W-gut*2)/(N+.85), x0=W-gut-N*s2, y0=H-dock-Math.max(H*.02,over&&!small?s2*.5:0), head=(small?low:0)+s2*(small?2.6:1.9)+H*.04; let r2=Math.min(s2*(small?1.5:.6),(y0-head)/(N-1));
-    if(side) r2=Math.min(r2,(y0-low-s2*.6)/((side-x0)/s2+1));                          // clear of the words
-    B={s:s2,r:Math.max(r2,s2*.05),x0,y0}; cur=-1;
-  }
-  const quad=(c,...p)=>{g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
-  /* A solid whose front is the polygon p, going back by (dx,dy) */
-  function solid(p,dx,dy,front,rgb,side=.24,top=.16){
-    for(let i=0;i<p.length;i++){const a=p[i], b=p[(i+1)%p.length], nx=b[1]-a[1], ny=a[0]-b[0]; if(nx*dx+ny*dy>0) quad(Math.abs(ny)>Math.abs(nx)?blend(rgb,WHITE,top):blend(rgb,rgb[0]+rgb[1]+rgb[2]<200?WHITE:BLACK,side),a,b,[b[0]+dx,b[1]+dy],[a[0]+dx,a[1]+dy])}
-    quad(front,...p);
-  }
-  function draw(v0,zoom,hat,grow,bare=0){                                                  // v0 runs a little past the last year, so its step fills too
-    const v=Math.min(N-1,v0);
-    const dark=Look.dark, base=dark?[[38,38,42],[54,54,60],[24,24,27]]:[[236,236,241],[248,248,251],[218,218,225]], ink=hex(INK), paper=hex(PAPER);
-    const z=zoom, s=Math.exp(Math.log(A.s)+(Math.log(B.s)-Math.log(A.s))*z), r=Math.exp(Math.log(A.r)+(Math.log(B.r)-Math.log(A.r))*z);
-    const px=A.x+(B.x0+(v+.5)*B.s-A.x)*z, py=A.y+(B.y0-v*B.r-A.y)*z, X=i=>px+(i-v-.5)*s, dx=-.78*s, dy=-.4*s;
-    const marks=[], lift=i=>(1-out(part(grow,i*.035,.5+i*.035)))*H*.9, Y=i=>py+(v-i)*r+lift(i);
-    g.setTransform(D,0,0,D,0,0); g.clearRect(0,0,W,H);
-    for(let i=0;i<N;i++){
-      const x=X(i), y=Y(i), x1=x+s+.6, f=flights[flightOf(i)], lit=ease(part(v0,i-.08,i+.42))*(grow>=1||i?1:part(grow,.8,1)), down=(i?Math.max(Y(i-1),y):H+9);
-      if(x>W||x1+0<0&&x-dx<0) continue; const t=Math.min(1,lit*2.2);
-      quad(blend(base[1],f.rgb.map(c=>c+(255-c)*.34),t),[x,y],[x1,y],[x1+dx,y+dy],[x+dx,y+dy]);
-      quad(blend(base[2],f.rgb.map(c=>f.rgb[0]<60?c+(255-c)*.2:c*.78),t),[x,y],[x,down],[x+dx,down+dy],[x+dx,y+dy]);
-      g.fillStyle=blend(base[0],base[0],0); g.fillRect(x,y,s+.6,H-y+9);
-      if(lit>0){g.fillStyle=f.c;g.fillRect(x,y,s+.6,(H-y+9)*lit)}
-      const first=START.includes(i), fit=s>52; if(fit||first) marks.push(()=>{const fs=fit?s*.29:Math.max(12,s*.5); g.font=`500 ${fs}px "LK Pixel"`; g.textBaseline='top'; g.fillStyle=lit>.12?f.on:dark?'#8d8d94':'#77777e'; g.fillText(FIRST+i,x+s*(fit?.12:.16),y+(fit?s*.13:s*.24))});
-    }
-    marks.forEach(f=>f());
-    /* the block: rest, crouch, hop with a quarter turn, land */
-    const i=Math.min(N-1,Math.floor(v+1e-6)), f=v0-i>1?.13:v0-i, t=i<N-1?part(f,.34,1):0, q=s*.46, up=grow<1?(1-out(part(grow,.62,1)))*H*.9:0;
-    const land=1-part(f,0,.12), crouch=(i<N-1?Math.sin(Math.PI*part(f,.2,.36)):0)+(i>0&&f<.12?land*Math.sin(Math.PI*part(f,0,.12)):0), sx=1+crouch*.16, sy=1-crouch*.2;
-    const bx=X(i)+s*(.5+t)+dx*.5, by=Y(i)-t*r+dy*.5-Math.sin(Math.PI*t)*(s*.62+r*.5)-up, k=q/(1.6*s), cx=dx*k, cy=dy*k, a=ease(t)*Math.PI/2, ca=Math.cos(a), sa=Math.sin(a), mx=bx-cx/2, my=by-cy/2-q*sy/2;
-    const floor=t<.5?Y(i):Y(Math.min(N-1,i+1)), high=clamp((floor+dy*.5-by)/s,0,1.4); g.globalAlpha=(dark?.5:.2)*(1-high*.5)*(grow<1?part(grow,.7,1):1);
-    const w=q*(.56+high*.12); quad('#000',[bx-w-cx*.6,floor+dy*.5-cy*.6],[bx+w-cx*.6,floor+dy*.5-cy*.6],[bx+w+cx*.8,floor+dy*.5+cy*.8],[bx-w+cx*.8,floor+dy*.5+cy*.8]); g.globalAlpha=1;
-    const p=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,w])=>{const h=u*q/2*sx, j=w*q/2*sy; return [mx+h*ca-j*sa,my+h*sa+j*ca]});
-    solid(p,cx,cy,BLOCK,BLUE,.3,.34); at={x:mx,y:my,q};
-    g.save(); g.translate(mx,my); g.rotate(a%(Math.PI/2)<.001?0:a); g.scale(sx,sy); g.globalAlpha=1-bare; g.fillStyle='#fff'; g.font=`500 ${q*.62}px "LK Pixel"`; g.textBaseline='alphabetic'; g.textAlign='center'; g.fillText('LK',q*.0,q*.22); g.restore(); g.textAlign='left';
-    /* the graduation cap, once the last step is reached */
-    if(hat>0){
-      const fall=hat<.6?1-(hat/.6)**2:Math.abs(Math.sin((hat-.6)/.4*Math.PI))*.05*(1-hat), topY=my-q*sy/2-fall*H*.75, m=bx, top=blend(ink,dark?BLACK:WHITE,dark?.12:.1), under2=ink.map(c=>dark?c*.7:c*.6), bw=q*1.42, bh=q*.09, bd=1.42;
-      const bandW=q*.72, bandH=q*.2; solid([[m-bandW/2-cx*.36,topY-cy*.36-bandH],[m+bandW/2-cx*.36,topY-cy*.36-bandH],[m+bandW/2-cx*.36,topY-cy*.36],[m-bandW/2-cx*.36,topY-cy*.36]],cx*.72,cy*.72,blend(under2,under2,0),under2,.3,.1);
-      const yb=topY-bandH, fx=-cx*bd/2, fy=-cy*bd/2; solid([[m-bw/2+fx,yb+fy-bh],[m+bw/2+fx,yb+fy-bh],[m+bw/2+fx,yb+fy],[m-bw/2+fx,yb+fy]],cx*bd,cy*bd,top,ink,.25,.3);
-      const sw=(1-hat)*Math.sin(hat*22)*q*.25, ex=m+bw/2+fx*.4, ey=yb-bh+fy*.4; g.strokeStyle=INK; g.lineWidth=Math.max(1.5,q*.055); g.lineJoin='round'; g.beginPath(); g.moveTo(m,yb-bh); g.lineTo(ex,ey); g.lineTo(ex+sw,ey+q*.5); g.stroke(); g.fillStyle=INK; const c=q*.17; g.fillRect(ex+sw-c/2,ey+q*.5,c,c*1.5);
-    }
-    const n=flightOf(i+(f>.9?1:0)); if(n!==cur){cur=n; schools.forEach((b,k)=>{const j=2-k; j===n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'); b.classList.toggle('been',j<=n)})}
-  }
-  return {plan,draw,START,spot:()=>at};
-})();
-
-/* ---------- Dock ---------- */
-const dock=$('.dock'), toggle=$('.toggle'), links=$$('.links a');
-const open=o=>{dock.classList.toggle('open',o);toggle.setAttribute('aria-expanded',o);toggle.textContent=o?'Close':'Menu'};
-toggle.addEventListener('click',()=>open(!dock.classList.contains('open')));
-$$('.dock a').forEach(a=>a.addEventListener('click',()=>open(false)));
-addEventListener('keydown',e=>{if(e.key==='Escape'&&dock.classList.contains('open')){open(false);toggle.focus()}});
-let endAt=0, marks=[], here=null, ready=!moving;
-layout.push(()=>{marks=[...links.map(a=>[topOf($(a.hash)),a]),[topOf($('#contact')),0],[topOf($('#skills')),null]].sort((a,b)=>a[0]-b[0]);here=undefined;endAt=topOf($('#end'))});
-const tall=matchMedia('(orientation:portrait),(max-width:579px)');
-function where(y){
-  let now=null; for(const [t,a] of marks) if(y+vh*.45>=t) now=a;
-  if(now!==here){
-    here=now; links.forEach(a=>a===now?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
-    const pill=$('.pill'); pill.style.setProperty('--po',now?1:0);
-    if(now){pill.style.setProperty('--px',now.offsetLeft+'px');pill.style.setProperty('--pw',now.offsetWidth+'px')}
-  }
-  /* The opening screen has its own buttons, so on tall screens the dock waits for the first scroll */
-  const away=now===0||!ready||(tall.matches&&y<20);
-  if(dock.classList.contains('away')!==away){dock.classList.toggle('away',away);if(away)open(false)}
-  /* The switch travels with the dock, and steps aside on small screens while the letter is being written */
-  const sw=Look.button; sw.classList.toggle('up',tall.matches&&y<20); sw.classList.toggle('gone',now===0&&y+vh*.55<endAt);
-}
-
-/* ---------- The front: one blue block ----------
-   It sits between the two names. Scrolling makes it grow and push them apart until it fills the screen. Then it is the
-   window every project is seen through, and at the end it shrinks to a cursor, writes the sentence about me and stays as its full stop. */
-let front=null;
-function startFront(){
-  const stage=$('.stage'), pin=$('.pin'), hero=$('.hero'), names=$$('.hero h1 span'), blk=$('.blk'), under=$('.under'), me=$('.me-photo'), title=$('.work h2'), shows=$$('.show'), says=$$('.say'), panes=$$('.pane'), pics=panes.map(p=>$('img',p)), lead=$('.lead'), line=$('.lead h2'), sum=$('.lead p'), full=$('.lead .stop');
-  const lerp=(a,b,t)=>a+(b-a)*t, mix=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t)), N=shows.length;
-  /* The timeline, in screens of scroll */
-  const FILL=.95, OPEN=1.2, FIRST=1.85, STEP=1, REST=.42, CLOSE=FIRST+(N-1)*STEP+REST, WRITE=CLOSE+.6, DONE=WRITE+.95, END=DONE+.3, at=i=>FIRST+i*STEP;
-  stage.style.setProperty('--long',END+1);
-  const spots={projects:FIRST+REST*.5,about:DONE+.12}; for(const id in spots){const a=document.getElementById(id); a.style.top=`calc(var(--vh)*${spots[id]})`; stage.append(a)}
-  /* The window, with the six photographs in it. Until a photograph is here, the window is simply blue. */
-  const win=document.createElement('div'); win.className='win'; hero.after(win); win.append(...panes);
-  const steps=document.createElement('div'); steps.className='steps'; steps.setAttribute('role','group'); steps.setAttribute('aria-label','Choose a project');
-  steps.innerHTML=says.map(s=>`<button type="button" aria-label="Show ${$('h3',s).textContent}"><i></i></button>`).join(''); pin.append(steps); const keys=$$('button',steps);
-  /* The sentence, word by word */
-  const words=[]; [...line.childNodes].forEach(n=>{if(n.nodeType!==3) return; const f=document.createDocumentFragment(); n.data.split(/(\s+)/).forEach(w=>{if(!w) return; if(!w.trim()){f.append(' ');return} const s=document.createElement('span'); s.className='word'; s.textContent=w; words.push(s); f.append(s)}); n.replaceWith(f)});
-  const type=names.map(n=>new Cells(n,{reach:1.3})), head=new Cells(title,{reach:1.5});
-
-  /* Where the window sits for each project, as parts of the free area: left, top, right, bottom. The words take the space beside it. */
-  const WIDE=[[.4,0,1,1,'left','end'],[0,0,.63,1,'right','start'],[0,0,1,.64,'below'],[.5,0,1,1,'left','center'],[0,0,.46,1,'right','end'],[0,.36,1,1,'above']];
-  const LOW=[[.42,0,1,1,'left','center'],[0,0,.56,1,'right','center'],[.46,0,1,1,'left','center'],[0,0,.54,1,'right','center'],[.42,0,1,1,'left','center'],[0,0,.58,1,'right','center']];
-  const TALL=[[0,0,1,0,'below'],[0,1,1,1,'above'],[.16,0,1,0,'below'],[0,1,.84,1,'above'],[0,0,.84,0,'below'],[0,1,1,1,'above']];
-  /* What is worth seeing in each photograph: x, y, how close, and x again for tall screens */
-  const LOOK=[[.9,.12,1.5,.77],[.8,.3,1.06],[.5,.62,1.04],[.42,.5,1],[.5,.62,1],[.66,.36,1.04]];
-  const FROM=['bottom','right','top','right','left','bottom'];           // the side each photograph comes in from
-  let W=0,H=0,two=false,B0=[0,0,1,1],R=[],cur=[],dot=[0,0,1,1],tallCur=1,v=0,intro=0,born=0,loop=0,lastNow=-1;
-
-  function plan(){
-    W=pin.clientWidth; H=pin.clientHeight; const pr=pin.getBoundingClientRect(), box=(el,q=el.getBoundingClientRect())=>[q.left-pr.left,q.top-pr.top,q.right-pr.left,q.bottom-pr.top];
-    B0=box(blk); two=tall.matches;
-    const cs=getComputedStyle(root), dock=parseFloat(cs.getPropertyValue('--dock')), gut=under.offsetLeft, low=!two&&H<520, L=gut, T=two?Math.max(16,H*.03):low?14:Math.max(20,H*.065), aw=W-gut*2, ah=H-dock-(low?0:8)-T, gap=clamp(W*.035,18,64);
-    const lay=two?TALL:low?LOW:WIDE;
-    R=lay.map(([a,b,c,d,side,how='start'],i)=>{
-      const s=says[i]; s.dataset.side=side; s.style.cssText='';
-      const x0=L+aw*a, x1=L+aw*c; let y0=T+ah*b, y1=T+ah*d, r;
-      if(two){
-        s.style.left=L+'px'; s.style.width=aw+'px'; const h=s.offsetHeight, g=Math.min(28,H*.03);
-        if(side==='below'){y0=T;y1=T+ah-h-g;s.style.top=y1+g+'px'}else{y0=T+h+g;y1=T+ah;s.style.top=T+'px'}
-        r=[x0,y0,x1,y1];
-      }else if(side==='below'||side==='above'){
-        s.style.left=L+'px'; s.style.width=aw+'px'; const h=s.offsetHeight, g=gap*.62;
-        if(side==='below'){y0=T;y1=T+ah-h-g;s.style.top=y1+g+'px'}else{y0=T+h+g;y1=T+ah;s.style.top=T+'px'}
-        r=[x0,y0,x1,y1];
-      }else{
-        r=[x0,y0,x1,y1]; const left=side==='left'?L:x1+gap, right=side==='left'?x0-gap:L+aw;
-        s.style.left=left+'px'; s.style.width=right-left+'px'; s.style.top=T+'px'; s.style.height=ah+'px'; s.style.justifyContent=how==='end'?'flex-end':how==='center'?'center':'flex-start';
-      }
-      return r;
-    });
-    /* the cursor stops after every word, then ends as the full stop */
-    dot=box(full); const lastWord=box(words[words.length-1]), drop=dot[3]-lastWord[3], fs=parseFloat(getComputedStyle(line).fontSize); tallCur=fs*.74;
-    cur=words.map(w=>{const q=box(w); return [q[2]+fs*.1,q[3]+drop,q[1]]}); const f=box(words[0]); cur.unshift([f[0],f[3]+drop,f[1]]);
-    type.forEach(t=>t.measure()); head.measure();
-  }
-
-  const caret=i=>[cur[i][0],cur[i][1]-tallCur,cur[i][0]+tallCur*.56,cur[i][1]];
-  /* The block at this moment: left, top, right, bottom, corner */
-  function block(){
-    if(v<=FILL){const e=ease(part(v,.03,FILL)), fall=intro<.42?(1-(intro/.42)**2):Math.abs(Math.sin((intro-.42)/.3*Math.PI))*.07*(intro<.72?1:0), up=fall*(B0[3]+20); return [...mix(B0,[0,0,W,H],e).map((q,i)=>i%2?q-up*(1-e):q),0]}
-    if(v<=OPEN) return [0,0,W,H,0];
-    const r=Math.min(28,W*.05);
-    if(v<FIRST){const e=ease(part(v,OPEN,FIRST)); return [...mix([0,0,W,H],R[0],e),r*e]}
-    if(v<CLOSE){const i=Math.min(N-1,Math.floor(v-FIRST)), e=i<N-1?ease(part(v,at(i)+REST,at(i+1))):0; return [...mix(R[i],R[Math.min(N-1,i+1)],e),r]}
-    if(v<WRITE){const e=ease(part(v,CLOSE,WRITE)); return [...mix(R[N-1],caret(0),e),r*(1-e)]}
-    const n=words.length, q=part(v,WRITE,DONE-.08)*n, i=Math.min(n-1,Math.floor(q)), f=q>=n?1:q-i, a=caret(i), b=caret(i+1), same=Math.abs(a[1]-b[1])<4;
-    const now=same?mix(a,b,ease(f)):f<.5?[...mix([cur[i+1][0]-tallCur,b[1],cur[i+1][0]-tallCur*.6,b[3]],b,ease(f*2))]:b;
-    return [...mix(now,dot,ease(part(v,DONE-.08,DONE+.04))),0];
-  }
-  const clip=(x0,y0,x1,y1,r=0)=>`inset(${y0.toFixed(2)}px ${(W-x1).toFixed(2)}px ${(H-y1).toFixed(2)}px ${x0.toFixed(2)}px${r?` round ${r.toFixed(1)}px`:''})`;
-  function draw(){
-    if(!W) return; const b=block(), [x0,y0,x1,y1,r]=b;
-    win.style.clipPath=clip(x0,y0,x1,y1,r); win.style.opacity=intro>0?1:0; win.style.background=v>=OPEN+.3&&v<=CLOSE&&pics.every(p=>p.naturalWidth)?'none':'';
-    /* names: put together from squares, then pushed off the screen by the block */
-    const t=part(intro,.36,1); type.forEach(c=>c.draw(t));
-    const shown=v<FILL+.1; hero.style.visibility=shown?'':'hidden';
-    if(shown){
-      if(two){const d=Math.max(0,y1-B0[3]); names.forEach(n=>n.style.transform=d?`translateY(${d}px)`:''); under.style.transform=`translateY(${d+(1-out(part(intro,.6,1)))*26}px)`}
-      else{names[0].style.transform=`translateX(${Math.min(0,x0-B0[0])}px)`; names[1].style.transform=`translateX(${Math.max(0,x1-B0[2])}px)`; under.style.transform=`translateY(${(1-out(part(intro,.6,1)))*26}px)`}
-      under.style.opacity=part(intro,.6,.9); me.style.opacity=out(part(intro,.25,.8)); me.style.scale=1+(1-out(part(intro,.25,1)))*.04+part(v,0,FILL)*.06;
-    }
-    /* the word on the blue */
-    head.draw(part(v,.62,OPEN-.12)); title.style.opacity=v>.5?1-part(v,OPEN+.04,OPEN+.24):0;
-    /* photographs */
-    const i=clamp(Math.floor(v-FIRST),0,N-1), m=i<N-1?part(v,at(i)+REST,at(i+1)):0, e=ease(part(m,.06,.94)), shut=part(v,CLOSE,CLOSE+.34), open=part(v,OPEN,OPEN+.3);
-    panes.forEach((p,k)=>{
-      const mine=k===i, next=k===i+1&&m>0, on=(mine||next)&&v>OPEN&&v<WRITE; p.style.visibility=on?'visible':'hidden'; if(!on) return;
-      const im=pics[k], iw=im.naturalWidth, ih=im.naturalHeight; if(!iw){p.style.visibility='hidden';return}
-      p.style.opacity=mine&&k===0?open:mine&&k===N-1?1-shut:1;
-      const [wx,fy,near,tx]=LOOK[k], fx=two&&tx?tx:wx, w=x1-x0, h=y1-y0, still=mine?part(v,at(k)-.5,at(k)+1):0, s=Math.max(w/iw,h/ih)*(near+.07*(1-still)), side=FROM[k], go=mine?-(i<N-1?e:0)*.1:(1-e)*.16, out2=FROM[Math.min(N-1,i+1)], way=mine?out2:side;
-      const sx=way==='right'?go:way==='left'?-go:0, sy=way==='bottom'?go:way==='top'?-go:0;
-      im.style.transform=`translate(${(x0+(w-iw*s)*fx+sx*w).toFixed(1)}px,${(y0+(h-ih*s)*fy+sy*h).toFixed(1)}px) scale(${s.toFixed(4)})`;
-      p.style.clipPath=next?clip(side==='right'?x1-w*e:x0,side==='bottom'?y1-h*e:y0,side==='left'?x0+w*e:x1,side==='top'?y0+h*e:y1):'none';
-    });
-    /* their words */
-    const now=m>.5?i+1:i;
-    says.forEach((s,k)=>{
-      const come=k===0?part(v,FIRST-.22,FIRST+.04):k===i+1?part(m,.62,1):k<=i?1:0, go=k===i&&k<N-1?part(m,0,.3):k===N-1?part(v,CLOSE,CLOSE+.18):k<i?1:0, a=out(come), o=a*(1-go);
-      s.style.opacity=o; s.style.pointerEvents=o>.5?'auto':'none'; s.style.transform=o<1?`translateY(${((1-a)*44-go*32).toFixed(1)}px)`:'';
-    });
-    const st=part(v,FIRST-.1,FIRST+.05)*(1-part(v,CLOSE,CLOSE+.15)); steps.style.opacity=st; steps.style.visibility=st>.02?'visible':'hidden'; win.style.pointerEvents=v>FIRST-.1&&v<CLOSE+.05?'auto':'none';
-    if(now!==lastNow){lastNow=now; keys.forEach((k,n)=>k.toggleAttribute('aria-current',n===now))}
-    /* the sentence appears behind the cursor */
-    lead.style.opacity=v>WRITE-.05?1:0; const q=part(v,WRITE,DONE-.08)*words.length; words.forEach((w,k)=>w.style.opacity=clamp((q-k)*2.2)); const z=out(part(v,DONE-.02,DONE+.2)); sum.style.opacity=z; sum.style.transform=z<1?`translateY(${(1-z)*24}px)`:'';
-  }
-  function tick(t){loop=0; if(!born) born=t; intro=v>.02?1:clamp((t-born)/1700); draw(); if(intro<1) go(); else if(!ready){ready=true;wake()}}
-  const go=()=>{if(!loop) loop=requestAnimationFrame(tick)};
-  scene(()=>[0,END*vh],p=>{v=p*END; if(v>.02) intro=1; draw(); if(intro<1) go(); else if(!ready){ready=true}});
-  layout.push(plan);
-  /* The portrait first, the photographs once nobody is waiting for them */
-  me.decode().catch(()=>{}).then(()=>setTimeout(()=>pics.forEach(p=>{p.loading='eager';p.decode().then(draw,()=>{})}),900));
-  const stops=i=>Math.round((at(i)+.2)*vh), jump=i=>scrollTo({top:stops(i),behavior:Math.abs(scrollY-stops(i))>vh*1.6?'instant':'smooth'});
-  keys.forEach((k,i)=>k.addEventListener('click',()=>jump(i)));
-  win.addEventListener('click',()=>{if(lastNow>=0) location.href=says[lastNow].href});
-  title.tabIndex=-1; const land=()=>setTimeout(()=>says[0].focus({preventScroll:true}),30); $$('a[href="#projects"]').forEach(a=>a.addEventListener('click',e=>{if(e.detail===0) land()}));
-  addEventListener('pageshow',e=>{if(e.persisted){v=scrollY/vh;draw()}});
-  return {placeOf(el){if(el.closest('.hero')) return 0; const i=says.indexOf(el); return i>=0?stops(i):null}};
-}
-
-/* ---------- Motion further down ----------
-   Scrolling moves a camera. It flies in, pulls back, tilts and settles. */
-function choreograph(){
-  /* Headlines come in large and settle */
-  $$('.night h2:not(.build,.contact h2)').forEach(h=>{
-    const pinned=h.closest('.exp,.edu');
-    scene(pinned?()=>{const y=topOf(pinned);return[y-vh*.75,y-vh*.05]}:enter(h,1,.52),p=>{const k=1-out(p);h.style.opacity=clamp(p*1.6);h.style.transform=k?`translateY(${k*vh*.12}px) scale(${1+k*.38})`:''});
-  });
-  /* Skills: the words light as they are read */
-  $$('[data-lit]').forEach(el=>{
-    const spans=[]; [...el.childNodes].forEach(n=>{const box=n.nodeType===1?n:document.createDocumentFragment(), t=n.textContent; if(n.nodeType===1) n.textContent=''; t.split(/(\s+)/).forEach(w=>{if(!w) return; if(!w.trim()){box.append(' ');return} const s=document.createElement('span'); s.textContent=w; spans.push(s); box.append(s)}); if(n.nodeType!==1) n.replaceWith(box)});
-    scene(()=>{const y=topOf(el);return[y-vh*.82,y+el.offsetHeight-vh*.6]},p=>spans.forEach((s,i)=>s.style.opacity=(.16+.84*clamp(p*(spans.length+8)-i,0,8)/8).toFixed(3)));
-  });
-
-  /* About, second half: one solid that reads L from the front and K from the side. 46 pictures, two degrees apart. */
-  const turn=$('.turn'), solid=$('.solid'), plate=document.createElement('canvas'), ink=plate.getContext('2d'), sides=$$('.sides li'), sets={}; let shots=[], shown=-1, facing=0, near=false;
-  solid.append(plate);
-  const face=()=>{
-    let n=-1; for(let d=0;d<46&&n<0;d++) for(const i of [facing-d,facing+d]) if(shots[i]&&shots[i].ok){n=i;break}
-    if(n>=0&&n!==shown){shown=n;ink.drawImage(shots[n],0,0,plate.width,plate.height)}
-  };
-  layout.push(()=>{const w=Math.round(solid.clientWidth*dpr());if(plate.width!==w){plate.width=plate.height=w;shown=-1;face()}});
-  /* one set of pictures for each look, fetched the first time it is needed */
-  const fetchSet=()=>{
-    const from=Look.dark?'lk':'lk-light', set=shots=sets[from]||(sets[from]=[]); shown=-1; if(set.length||!near) return face(); set.length=46;
-    const queue=[0,45,23]; for(const s of [8,4,2,1]) for(let i=0;i<46;i+=s) if(!queue.includes(i)) queue.push(i);
-    const next=()=>{const i=queue.shift(); if(i===undefined) return; const m=set[i]=new Image(); m.src=`media/${from}/${String(i).padStart(2,'0')}.webp`; m.decode().then(()=>{m.ok=true;if(set===shots&&(Math.abs(i-facing)<=Math.abs(shown-facing)||shown<0))face()}).catch(()=>{}).then(next)};
-    for(let i=0;i<4;i++) next();
-  };
-  Look.on(fetchSet);
-  new IntersectionObserver((e,io)=>{
-    if(!e[0].isIntersecting) return; io.disconnect(); near=true; fetchSet();
-  },{rootMargin:'250% 0px'}).observe(turn);
-  scene(()=>{const y=topOf(turn);return[y-vh*.8,y+vh*.05]},p=>{const k=1-out(p);solid.style.opacity=clamp(p*1.5);solid.style.scale=1+k*.5});
-  scene(()=>{const y=topOf(turn);return[y,y+vh*2.4]},p=>{
-    facing=Math.round((90*ease(part(p,.13,.45))-44*ease(part(p,.6,.86)))/2); face();
-    [[-.1,0,.14,.23],[.37,.46,.57,.66],[.76,.87,2,3]].forEach(([a,b,c,d],i)=>{const n=out(part(p,a,b)), f=part(p,c,d); sides[i].style.opacity=n*(1-f); sides[i].style.transform=`translateY(calc(${tall.matches?0:-50}% + ${((1-n)*.09-f*.07)*vh}px))`});
-  });
-
-  /* Experience: fly through the first year of a role into its photograph, and back out through the last one */
-  const exp=$('.exp'), cv=$('.years'), g=cv.getContext('2d'), cap=$('.cap'), dots=$$('.dots button'), parts=$$('.part').map(el=>({el,img:$('img',el),c:BLOCK,years:el.dataset.years.split(' '),who:$('.who',el),line:$('.line',el),facts:$$('.more,.open',el)}));
-  const T={wait:.2,into:.75,lead:.12,swap:.24,facts:.62,back:.6,roll:.4}, last=parts.length-1;
-  let t0=0; parts.forEach((q,i)=>{q.t=t0;q.lead=t0+T.wait+T.into;q.swap=q.lead+T.lead;q.facts1=q.swap+T.swap;q.back=q.facts1+T.facts;q.roll=q.back+T.back;t0=q.roll+T.roll}); const END=parts[last].back+.15;
-  exp.style.setProperty('--long',END+1);
-  let W=0,H=0,D=1,unit=1,mid=0,two=false,now=-1;
-  const plans={}, plan=year=>plans[year]||(plans[year]=(()=>{
-    const cells=[]; [...year].forEach((ch,i)=>glyph(ch).forEach(([k,r])=>cells.push([k+(two?i%2:i)*6,6-r+(two&&i>1?8:0),noise(i*50+k*7+r)])));
-    const w=two?11:23, h=two?15:7, x0=W/2-w*unit/2, y0=mid-h*unit/2; let best=1e9, f=null;
-    for(const [x,y] of cells){const d=Math.hypot(x+.5-w/2,y+.5-h/2);if(d<best){best=d;f=[x0+(x+.5)*unit,y0+(y+.5)*unit]}}
-    return {cells,x0,y0,f,full:2.04*Math.max(f[0],W-f[0],f[1],H-f[1])/unit};
-  })());
-  layout.push(()=>{
-    W=cv.clientWidth; H=cv.clientHeight; D=dpr(); cv.width=Math.round(W*D); cv.height=Math.round(H*D); two=W<H; for(const k in plans) delete plans[k];
-    const a=cap.offsetTop+cap.offsetHeight, b=H-parseFloat(getComputedStyle(root).getPropertyValue('--dock')); mid=(a+b)/2; parts.forEach(q=>q.at=getComputedStyle(q.img).objectPosition.split(' ').map(v=>parseFloat(v)/100)); unit=Math.min(W*(two?.8:.84)/(two?11:23),(b-a)*.84/(two?15:7));
-  });
-  const fill=(q,zoom,glow=0)=>{                                             // the photograph, or its color until it is here. glow lights it up so the years read on the page
-    const m=q.img; if(!m.complete||!m.naturalWidth){g.fillStyle=q.c;g.fillRect(0,0,cv.width,cv.height);return}
-    const s=Math.max(cv.width/m.naturalWidth,cv.height/m.naturalHeight)*zoom, w=m.naturalWidth*s, h=m.naturalHeight*s; g.drawImage(m,(cv.width-w)*q.at[0],(cv.height-h)*q.at[1],w,h);
-    if(glow>0){g.globalCompositeOperation='screen';g.globalAlpha=glow;g.fillStyle=q.c;g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='source-over';g.globalAlpha=1}
-  };
-  const shade=a=>{                                                           // darkens the side the words are on
-    const s=tall.matches?g.createLinearGradient(0,0,0,cv.height*.66):g.createLinearGradient(0,0,cv.width*.68,0); s.addColorStop(0,`rgb(0 0 0/${.8*a})`); s.addColorStop(.6,`rgb(0 0 0/${.56*a})`); s.addColorStop(1,'rgb(0 0 0/0)'); g.fillStyle=s; g.fillRect(0,0,cv.width,cv.height);
-  };
-  const windows=(q,zoom,year,m,grow,glow)=>{                                 // the same photograph, seen through the squares of a year
-    const {cells,x0,y0,f}=plan(year), u=unit*m, X=x=>Math.round((f[0]+(x0+x*unit-f[0])*m)*D), Y=y=>Math.round((f[1]+(y0+y*unit-f[1])*m)*D);
-    g.save(); g.beginPath();
-    for(const [x,y,n] of cells){const k=grow>=1?1:out(clamp(grow*1.8-n*.8)); if(k<=0) continue; const i=(1-k)/2, a=X(x+i),b=Y(y+i),c=X(x+1-i),d=Y(y+1-i); if(c>0&&d>0&&a<cv.width&&b<cv.height) g.rect(a,b,c-a,d-b)}
-    g.clip(); fill(q,zoom,glow); g.restore();
-  };
-  const go2=(el,o,y)=>{el.style.opacity=o.toFixed(3);el.style.transform=y?`translateY(${(y*vh).toFixed(1)}px)`:''};
-  let grown=0, clock=0;
-  function room(){
-    let i=last; while(i&&clock<parts[i].t) i--; const q=parts[i], v=clock;
-    const z=ease(part(v,q.t+T.wait,q.lead)), b=i<last?ease(part(v,q.back,q.roll)):0, r=i<last?part(v,q.roll,q.roll+T.roll):0, near=z*(1-b), drift=part(v,q.lead,q.back), zoom=1.24-.24*z+.05*drift+.19*b;
-    g.fillStyle=PAPER; g.fillRect(0,0,cv.width,cv.height); dots[0].parentNode.classList.toggle('on',near>.45);
-    if(near>=1) fill(q,zoom);
-    else{const y=q.years[b>0||r>0?1:0], P=plan(y); windows(q,zoom,y,Math.exp(Math.log(P.full)*near),r>0?1-r:grown,.86*(1-part(near,0,.8))); if(r>0) windows(parts[i+1],1.24,parts[i+1].years[0],1,r,.86)}
-    if(near>.6) shade(part(near,.6,1));
-    parts.forEach((p,k)=>{
-      const mine=k===i, a=mine?out(part(v,p.lead-.2,p.lead+.04)):0, off=mine&&k<last?part(v,p.back-.02,p.back+.16):0;
-      go2(p.who,a*(1-off),(1-a)*.05-off*.05); go2(p.line,a*(1-off),(1-a)*.09-off*.05);
-      p.facts.forEach((f,n)=>{const e=mine?out(part(v,p.swap-.04+n*.06,p.swap+.18+n*.06)):0;go2(f,e*(1-off),(1-e)*.06-off*.05)});
-      p.el.classList.toggle('live',mine&&v>p.swap+.2&&off<.5);
-    });
-    const c=1-part(v,T.wait*.4,T.wait+T.into*.45); cap.style.opacity=c; cap.style.transform=c<1?`translateY(${(c-1)*vh*.06}px)`:'';
-    const cur=r>.5?i+1:i, from=parts[cur].t, to=cur<last?parts[cur].roll:END; dots[0].parentNode.style.opacity=grown;
-    if(cur!==now){now=cur;dots.forEach((d,k)=>d.toggleAttribute('aria-current',k===cur))} dots[cur].style.setProperty('--fill',clamp((v-from)/(to-from)).toFixed(3));
-  }
-  parts.forEach(q=>q.img.addEventListener('load',room));
-  scene(()=>{const y=topOf(exp);return[y-vh*.8,y-vh*.02]},p=>{grown=p;room()});
-  scene(()=>{const y=topOf(exp);return[y,y+vh*END]},p=>{clock=p*END;room()});
-  scene(()=>{const y=topOf(exp)+vh*END;return[y,y+vh*.35]},p=>{cv.style.borderRadius=p?`0 0 ${p*28}px ${p*28}px`:''});
-  const placeOf=(i,links)=>Math.round(topOf(exp)+vh*(links?parts[i].facts1+T.facts*.5:parts[i].lead+.25));
-  dots.forEach((d,i)=>d.addEventListener('click',()=>scrollTo({top:placeOf(i),behavior:'smooth'})));
-
-  /* Quiet arrivals for lists and text blocks */
-  $$('footer ul,footer small').forEach(el=>
-    scene(enter(el,1.02,.82),p=>{const k=1-out(p);el.style.opacity=1-k;el.style.transform=k?`translateY(${k*50}px)`:''}));
-
-  /* Education: the stairs rise, the block climbs them year by year, the camera steps back to show the whole way up,
-     and then the block opens until it is the page the letter is written on */
-  const edu=$('.edu'), rise=$('.rise'), letter=$('.contact'), LONG=3.4, OPENS=1, climbed=p=>13.5*part(p,.02,.79); let up=0, way=0, wide=0; layout.push(climb.plan); edu.style.setProperty('--long',LONG+OPENS+1); rise.style.setProperty('--opens',OPENS);
-  const spot=$('#contact'), rest=()=>topOf(rise)+rise.offsetHeight-letter.offsetHeight; rise.append(spot); layout.push(()=>spot.style.top=rise.offsetHeight-letter.offsetHeight+'px');     // where the letter is once it is open
-  const show=()=>{
-    climb.draw(climbed(way),ease(part(way,.875,.985)),part(way,.785,.87),up,part(wide,0,.06));
-    letter.style.pointerEvents=wide>.6?'':'none'; if(wide<=.03||wide>=.97){letter.style.clipPath=wide>.5?'none':'';return}
-    const {x,y,q}=climb.spot(), W=letter.clientWidth, e=ease(part(wide,.03,.97)), l=v=>v*(1-e); letter.style.clipPath=`inset(${l(y-q/2)}px ${l(W-x-q/2)}px ${letter.offsetHeight-(y+q/2)*(1-e)-vh*e}px ${l(x-q/2)}px)`;
-  };
-  scene(()=>{const y=topOf(edu);return[y-vh*.75,y+vh*.06]},p=>{up=p;show()});
-  scene(()=>{const y=topOf(edu);return[y,y+vh*LONG]},p=>{way=p;show()});
-  scene(()=>{const y=topOf(edu)+vh*(LONG+.05);return[y,y+vh*(OPENS-.05)]},p=>{wide=p;show()});
-  letter.addEventListener('focusin',()=>{if(scrollY<rest()-8) scrollTo({top:rest(),behavior:'instant'})});
-  schools.forEach((b,k)=>b.addEventListener('click',()=>{const p=k?.02+(climb.START[2-k]+.14)/13.5*.77:.995; scrollTo({top:Math.round(topOf(edu)+vh*LONG*p),behavior:'smooth'})}));
-
-  /* The end: the blocks fall once their place is on screen */
-  scene(()=>{const w=$('.build'), y=topOf(w)+w.offsetHeight;return[y-vh*1.25,y-vh*.92]},p=>{if(p>=.98) yard.drop()});
-
-  /* Keyboard: bring pinned content on screen when it takes focus */
-  document.addEventListener('focusin',e=>{
-    const el=e.target; if(!el.matches||!el.matches(':focus-visible')) return;
-    const room=el.closest('.part'); let y=null;
-    if(front&&el.closest('.pin')) y=front.placeOf(el);
-    else if(room) y=placeOf($$('.part').indexOf(room),true);
-    if(y!==null&&Math.abs(scrollY-y)>8) requestAnimationFrame(()=>scrollTo({top:y,behavior:'auto'}));
-  });
-}
-
-
-/* ---------- The end: LET'S BUILD, out of blocks ----------
-   They drop in row by row and settle, the blue one last. Push them with the pointer, or tap, and they find their places again. */
-const yard=(()=>{
-  const cv=$('.yard'), g=cv.getContext('2d'), word=$('.build'), foot=$('footer'), dark=()=>Look.dark;
-  let list=[], W=0,H=0,D=1,c=10, raf=0, last=0, dropped=!moving, clock=0, push=null;
-  function plan(){
-    const b=foot.getBoundingClientRect(); W=foot.clientWidth; H=foot.clientHeight; D=dpr(); cv.width=Math.round(W*D); cv.height=Math.round(H*D);
-    const fs=parseFloat(getComputedStyle(word).fontSize), walk=document.createTreeWalker(word,NodeFilter.SHOW_TEXT), rg=document.createRange(), old=list; c=fs*.1; list=[];
-    for(let t;t=walk.nextNode();) [...t.data].forEach((ch,i)=>{if(!ch.trim()) return; rg.setStart(t,i); rg.setEnd(t,i+1); const r=rg.getClientRects()[0]; if(!r) return; const x0=r.left-b.left+fs*.05, base=r.top-b.top+r.height/2+fs*.4, tone=ch==='.'?1:0; glyph(ch).forEach(([k,row])=>list.push({hx:x0+k*c,hy:base-(row+1)*c,tone}))});
-    const floor=Math.max(...list.map(q=>q.hy)); list.forEach((q,i)=>{const o=old.length===list.length?old[i]:null, r=noise(i+3.3); q.wait=q.tone?1.25:(floor-q.hy)/c*.045+r*.22; q.free=o?o.free:dropped; q.vx=q.vy=0; q.x=q.free||!moving?q.hx:q.hx+(noise(i+.7)-.5)*c*5; q.y=q.free||!moving?q.hy:-c*(2+r*9)});
-    word.classList.add('drawn'); draw();
-  }
-  function draw(){
-    g.setTransform(D,0,0,D,0,0); g.clearRect(0,0,W,H); const d=c*.42, TONES=[hex(INK),hex(BLOCK)], side=[dark()?blend(TONES[0],[0,0,0],.4):blend(TONES[0],[255,255,255],.2),blend(TONES[1],[0,0,0],.34)], top=[dark()?blend(TONES[0],[0,0,0],.18):blend(TONES[0],[255,255,255],.42),blend(TONES[1],[255,255,255],.42)], tint=[INK,BLOCK], P=v=>Math.round(v*D)/D, seen=list.filter(q=>q.y>-c*2);
-    for(const q of seen){const x=P(q.x),y=P(q.y),r=P(q.x+c),b=P(q.y+c); g.fillStyle=top[q.tone]; g.beginPath(); g.moveTo(x,y); g.lineTo(x+d,y-d); g.lineTo(r+d,y-d); g.lineTo(r,y); g.fill(); g.fillStyle=side[q.tone]; g.beginPath(); g.moveTo(r,y); g.lineTo(r+d,y-d); g.lineTo(r+d,b-d); g.lineTo(r,b); g.fill()}
-    for(const q of seen){const x=P(q.x),y=P(q.y); g.fillStyle=tint[q.tone]; g.fillRect(x,y,P(q.x+c)-x,P(q.y+c)-y)}
-  }
-  function step(t){
-    raf=0; const dt=Math.min((t-last)/1000,.032); last=t; clock+=dt; let busy=false; const R=c*4.6;
-    for(const q of list){
-      for(let k=0;k<2;k++){const h=dt/2;
-        if(!q.free){ if(clock<q.wait){busy=true;continue} q.vy+=c*230*h; q.y+=q.vy*h; q.x+=(q.hx-q.x)*(1-Math.exp(-h*7)); if(q.y>=q.hy){q.y=q.hy; if(q.vy>c*22) q.vy*=-.3; else{q.vy=0;q.vx=0;q.free=true}} busy=true; continue }
-        let ax=(q.hx-q.x)*190-q.vx*17, ay=(q.hy-q.y)*190-q.vy*17;
-        if(push){const dx=q.x+c/2-push.x, dy=q.y+c/2-push.y, l=Math.hypot(dx,dy)+.01; if(l<R){const f=(1-l/R)*c*1900; ax+=dx/l*f; ay+=dy/l*f}}
-        q.vx+=ax*h; q.vy+=ay*h; q.x+=q.vx*h; q.y+=q.vy*h;
-      }
-      if(q.free){if(Math.abs(q.x-q.hx)+Math.abs(q.y-q.hy)>.15||Math.abs(q.vx)+Math.abs(q.vy)>3) busy=true; else{q.x=q.hx;q.y=q.hy;q.vx=q.vy=0}}
-    }
-    draw(); if(busy) go();
-  }
-  const go=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(step)}};
-  if(moving){
-    const spot=e=>{const r=foot.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-    foot.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!dropped) return; push=spot(e); go()},{passive:true});
-    foot.addEventListener('pointerleave',()=>{push=null;if(dropped)go()},{passive:true});
-    foot.addEventListener('click',e=>{if(!dropped||e.target.closest('a')) return; const p=spot(e); list.forEach((q,i)=>{if(!q.free) return; const dx=q.x+c/2-p.x, dy=q.y+c/2-p.y, l=Math.hypot(dx,dy)+c, f=c*c*620/l*(.6+noise(i+.2)*.8); q.vx+=dx/l*f; q.vy+=dy/l*f-c*14}); go()});
-  }
-  return {plan,drop(){if(!dropped){dropped=true;clock=0;go()}}};
-})();
-
-/* ---------- Contact: a letter with four blanks ---------- */
-const form=$('form'), send=$('form .btn'), done=$('.done');
-if(SEND_TO) send.textContent='Send message';
-const rules={
-  name:f=>f.value.trim()?'':'Enter your name.',
-  email:f=>!f.value.trim()?'Enter your email so I can reply.':/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.value.trim())?'':'Check this address. It should look like name@example.com.',
-  message:f=>f.value.trim()?'':'Tell me what you want to build.'
-};
-function say(el,text){const s=$('span',el);if(text)s.textContent=text;el.classList.toggle('on',!!text)}
-function check(f){
-  const text=rules[f.name](f); say($('#'+f.getAttribute('aria-describedby')),text);
-  text?f.setAttribute('aria-invalid','true'):f.removeAttribute('aria-invalid'); return !text;
-}
-const fields=['name','message','email'].map(n=>form.elements[n]);
-/* A blank grows with its words, and turns white once it holds something */
-const roomy=CSS.supports('field-sizing','content'), ruler=document.createElement('canvas').getContext('2d');
-function full(f){
-  f.classList.toggle('full',!!f.value.trim()); if(roomy) return; const cs=getComputedStyle(f);
-  if(f.tagName==='INPUT'){ruler.font=`${cs.fontSize} "Apfel Grotezk"`;f.style.width=Math.ceil(ruler.measureText(f.value||f.placeholder).width+parseFloat(cs.paddingLeft)*2+6)+'px'}
-  else{f.style.height='auto';f.style.height=f.scrollHeight+'px'}
-}
-layout.push(()=>fields.forEach(full));
-fields.forEach(f=>{
-  f.addEventListener('blur',()=>{if(f.value.trim())check(f)});                          // only judge what was typed
-  f.addEventListener('input',()=>{if(f.getAttribute('aria-invalid'))check(f)});         // clear it as soon as it is fixed
-  f.addEventListener('input',()=>full(f)); f.addEventListener('change',()=>full(f));
-});
-function note(){
-  const v=n=>form.elements[n].value.trim(), topic=v('topic');
-  return {subject:(topic&&topic!=='Something else'?topic+' idea':'Idea')+' from '+v('name'),
-    body:[v('message'),'',v('name'),v('email')].filter((l,i)=>l||i===1).join('\n')};
-}
-const mailUrl=()=>{const n=note();return `mailto:${MY_EMAIL}?subject=${encodeURIComponent(n.subject)}&body=${encodeURIComponent(n.body)}`};
-let tick=null;
-function finish(title,text,mail){
-  $('h3',done).textContent=title; $('p',done).textContent=text;
-  $('.copy',done).hidden=!mail; $('.again',done).textContent=mail?'Edit the letter':'Write another';
-  form.hidden=true; done.hidden=false; done.focus({preventScroll:true}); measure();
-  if(moving){const el=$('.icon',done);tick=tick||new Cells(el,{bitmap:el.dataset.icon,reach:2});tick.measure();const t0=performance.now();(function f(t){const p=clamp((t-t0)/700);tick.draw(p);if(p<1)requestAnimationFrame(f)})(t0)}
-}
-form.addEventListener('submit',async e=>{
-  e.preventDefault(); say($('#e-form'),'');
-  const bad=fields.filter(f=>!check(f)); if(bad.length){bad[0].focus();return}
-  if(!SEND_TO){location.href=mailUrl();finish('Your email is ready','Your email app should be open with the message written. Press send there and it reaches me. If nothing opened, copy the message and send it to '+MY_EMAIL+'.',true);return}
-  send.setAttribute('aria-busy','true'); send.textContent='Sending';
-  try{
-    const r=await fetch(SEND_TO,{method:'POST',headers:{Accept:'application/json'},body:new FormData(form)});
-    if(!r.ok) throw 0;
-    finish('Message sent','Thanks. I’ll reply to '+form.elements.email.value.trim()+'.',false); form.reset(); fields.forEach(full);
-  }catch{say($('#e-form'),'The message didn’t send. Check your connection and try again, or write to '+MY_EMAIL+'.')}
-  send.removeAttribute('aria-busy'); send.textContent='Send message';
-});
-$('.again').addEventListener('click',()=>{done.hidden=true;form.hidden=false;fields[0].focus({preventScroll:true});measure()});
-$('.copy').addEventListener('click',async e=>{
-  const b=e.target,n=note(); try{await navigator.clipboard.writeText(n.subject+'\n\n'+n.body);b.textContent='Copied'}catch{b.textContent='Copy failed'}
-  setTimeout(()=>b.textContent='Copy the message',2000);
-});
-
-/* ---------- Start ---------- */
-dock.classList.toggle('away',moving);
-Promise.race([document.fonts.load('500 40px "LK Pixel"','LOGESH').catch(()=>[]),new Promise(r=>setTimeout(()=>r([]),2500))]).then(f=>{
-  if(moving&&f.length){front=startFront(); choreograph()}
-  else if(moving){root.classList.remove('motion'); setTimeout(yard.drop)}                  // no pixel font, no pixel show: fall back to the plain page
-  if(!front) ready=true;
-  layout.push(yard.plan); if(!root.classList.contains('motion')) layout.push(()=>{climb.plan();climb.draw(13.5,1,1,1);schools.forEach(b=>b.classList.add('been'))});
-  measure(); Look.on(now2); let due=0;
-  new ResizeObserver(()=>{clearTimeout(due);due=setTimeout(measure,80)}).observe(document.body);
-  addEventListener('resize',()=>{clearTimeout(due);due=setTimeout(measure,80)});
-  addEventListener('scroll',wake,{passive:true});
-  if(location.hash&&$(location.hash)) scrollTo({top:topOf($(location.hash)),behavior:'auto'});
-});
-</script>
+<script src="assets/face.js?v=3"></script>
+<script src="assets/stage.js?v=3"></script>
+<script src="assets/frame.js?v=3"></script>
+<script src="assets/home.js?v=3"></script>
 </body>
 </html>
