@@ -1,0 +1,46 @@
+/* Light and dark. Every page takes its colors from here, and the switch on the left chooses. */
+:root{
+  color-scheme:light;
+  --paper:#fff;--slab:#f5f5f7;--card:#fff;--ink:#1d1d1f;--smoke:#6a6a6f;--ash:#6a6a6f;--line:#d2d2d7;
+  --blue:#0b45ff;--red:#ee3322;
+  --glass:rgb(255 255 255/.76);--rim:rgb(0 0 0/.08);--press:rgb(0 0 0/.07);--lift:0 10px 34px rgb(0 0 0/.13);
+  --h:68px;--low:max(18px,env(safe-area-inset-bottom));--tile:80px;
+  --side:calc(var(--gut) + var(--tile));      /* everything the switch takes up at the bottom left */
+}
+:root[data-look=dark]{
+  color-scheme:dark;
+  --paper:#000;--slab:#161618;--card:#26262a;--ink:#f5f5f7;--smoke:#a1a1a6;--ash:#a1a1a6;--line:#3f3f44;
+  --blue:#6d90ff;--red:#ff5d50;
+  --glass:rgb(34 34 37/.78);--rim:rgb(255 255 255/.16);--press:rgb(255 255 255/.14);--lift:none;
+}
+.look{position:fixed;z-index:21;left:calc(var(--gut) - 8px);bottom:var(--low);width:var(--tile);height:var(--h);padding:0;border:0;border-radius:28px;display:grid;place-items:center;color:var(--ink);background:var(--glass);box-shadow:inset 0 0 0 1px var(--rim),var(--lift);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .6s var(--ease),visibility .6s}
+.look .track{position:relative;width:60px;height:36px;border-radius:18px;background:var(--press)}
+.look .knob{position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:14px;background:#fff;box-shadow:0 1px 4px rgb(0 0 0/.28);transition:transform .45s cubic-bezier(.3,1.35,.5,1),width .2s,height .2s,margin .2s}
+.look svg{position:absolute;width:18px;height:18px;left:9px;top:9px;fill:currentColor;opacity:.5;transition:opacity .3s,color .3s}
+.look .moon{left:33px}
+[data-look=light] .look .sun,[data-look=dark] .look .moon{opacity:1;color:#1d1d1f}
+[data-look=dark] .look .knob{transform:translateX(24px)}
+.look:active .knob{width:33px}
+[data-look=dark] .look:active .knob{margin-left:-5px}
+/* On tall screens the first screen has its own buttons, so the switch starts at the top and comes down with the dock */
+.look.up{transform:translateY(calc(-1*(var(--vh) - var(--h) - var(--low) - max(12px,env(safe-area-inset-top)))))}
+.look.gone{transform:translateX(calc(-100% - var(--gut)));visibility:hidden}
+@media (max-width:579px){
+  :root{--tile:52px;--side:calc(var(--gut) + var(--tile))}
+  .look{border-radius:26px}
+  .look .track{width:36px;height:60px}
+  .look .moon{left:9px;top:33px}
+  [data-look=dark] .look .knob{transform:translateY(24px)}
+  .look:active .knob{width:28px;height:33px}
+  [data-look=dark] .look:active .knob{margin:-5px 0 0}
+}
+@media (orientation:landscape) and (max-height:480px){
+  :root{--h:52px;--low:max(8px,env(safe-area-inset-bottom))}
+  .look{border-radius:20px}
+}
+/* The new look opens out from the switch */
+.turning::view-transition{pointer-events:none}
+.turning::view-transition-old(root),.turning::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media (prefers-reduced-motion:reduce){.look,.look *{transition:none!important}}
+@media (prefers-reduced-transparency:reduce){.look{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){:root{--glass:var(--paper);--rim:var(--ink)}}

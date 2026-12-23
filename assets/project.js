@@ -39,8 +39,7 @@ class Cells{
     Object.assign(this,{size,D}); Object.assign(this.cv.style,{left:-pad+'px',top:-pad+'px',width:w+'px',height:H+'px'});
     this.cv.width=Math.round(w*D); this.cv.height=Math.round(H*D);
     this.list=raw.map(([x,y],i)=>{const n=i+1, ang=noise(n)*6.283, far=(.35+noise(n+.5))*pad; return {x:x+pad,y:y+pad,dx:Math.cos(ang)*far,dy:Math.sin(ang)*far,d:noise(n+.25)}});
-    if(!this.el.classList.contains('drawn')) this.color=getComputedStyle(this.el).color;
-    this.el.classList.add('drawn');
+    this.el.classList.remove('drawn'); this.color=getComputedStyle(this.el).color; this.el.classList.add('drawn');
     const t=this.t; this.t=-1; this.draw(t<0?0:t);
   }
   draw(t){
@@ -208,6 +207,8 @@ if(moving){
   const box=$('.box'); scene(()=>{const y=topOf(box);return[y-vh,y-vh*.3]},p=>{const e=out(p);box.style.transform=e<1?`perspective(1600px) translateY(${(1-e)*60}px) rotateX(${(1-e)*22}deg) scale(${lerp(.86,1,e)})`:''});
   const last=new Cells($('.next b'),1.7); layout.push(()=>last.measure()); scene(()=>{const y=topOf($('.next'));return[y-vh*.75,y-vh*.12]},p=>last.draw(p));
 
+  /* A change of look repaints everything in the same step */
+  Look.on(()=>{measure();cancelAnimationFrame(raf);raf=0;frame(performance.now())});
   addEventListener('scroll',wake,{passive:true}); let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(measure,60)});
   // Start within two seconds even if the pixel font is slow, then measure again once it lands.
   const font=document.fonts.load('500 100px "LK Pixel"').then(()=>document.fonts.ready).catch(()=>{});
