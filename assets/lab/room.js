@@ -1,0 +1,79 @@
+/* The building: concrete hall, slanted wall with lit windows, ceiling beams, vehicle tunnel, runway lights and a mirrored floor. */
+import {THREE,V,D,M,Batch,decal,fan,glow,sprite,rand,paint} from './kit.js';
+export const HALL={x0:-11.2,x1:10,z0:7,z1:-17,h:5.7};
+export function room(scene){
+  const g=new THREE.Group(),roof=new THREE.Group(),b=new Batch(),c=new Batch(),{x0,x1,z0,z1,h}=HALL,W=M.wall,K=M.iron,tun=[],grz=[]; scene.add(g);
+  /* ceiling slab, beams and recessed panels */
+  g.add(roof); c.box(M.wallDark,x1-x0+2,.3,z0-z1+2,(x0+x1)/2,h+.15,(z0+z1)/2);
+  for(const x of [-7.6,-4.6,-1.55,1.55,4.6]) c.box(K,.24,.4,z0-z1,x,h-.2,(z0+z1)/2).box(K,.42,.04,z0-z1,x,h-.4,(z0+z1)/2);
+  for(const z of [-1.6,-6,-10.4,-14.4]) c.box(M.wallDark,x1-x0,.16,.34,(x0+x1)/2,h-.06,z);
+  for(const [x,z] of [[0,-3.8],[0,-8.2],[0,-12.4],[-3.1,-8.2],[3.1,-8.2],[-3.1,-12.4],[3.1,-12.4],[3.1,-3.8]]) c.box(M.iron,.74,.05,.5,x,h-.02,z).box(M.ceil,.62,.02,.38,x,h-.05,z);
+  /* far wall in cast panels, with the tunnel mouth */
+  const t=2.75,th=2.55;
+  for(let i=0;i<4;i++){const w=(-t-x0)/4;b.box(W,w-.02,h,.3,x0+w*(i+.5),h/2,z1-.15)}
+  for(let i=0;i<4;i++){const w=(x1-t)/4;b.box(W,w-.02,h,.3,t+w*(i+.5),h/2,z1-.15)}
+  for(let i=0;i<3;i++){const w=t*2/3;b.box(W,w-.02,h-th,.3,-t+w*(i+.5),th+(h-th)/2,z1-.15)}
+  b.box(K,.16,th,.42,-t,th/2,z1-.12).box(K,.16,th,.42,t,th/2,z1-.12).box(K,t*2+.32,.16,.42,0,th,z1-.12);
+  /* tunnel: a curved wall washed from the floor */
+  for(let i=0;i<12;i++){const a=(-46+i*8)*D,r=7.4,cx=Math.sin(a)*r,cz=z1+1.2-Math.cos(a)*r;b.box(W,1.05,3.2,.2,cx,1.6,cz,-a)
+    if(i>1&&i<11){const f=decal(fan,0xffe3b4,1.25,2.35,.95);f.position.set(Math.sin(a)*(r-.13),1.2,z1+1.2-Math.cos(a)*(r-.13));f.rotation.y=-a;g.add(f);tun.push(f.material);b.cyl(M.warm,.045,.05,.05,Math.sin(a)*(r-.22),.05,z1+1.2-Math.cos(a)*(r-.22));const s=sprite(glow,0xffd9a0,.5,.5);s.position.set(Math.sin(a)*(r-.25),.1,z1+1.2-Math.cos(a)*(r-.25));g.add(s);tun.push(s.material)}}
+  b.box(M.wallDark,14,.2,8,0,3.2,z1-3.8);
+  /* left wall leans in above head height */
+  for(let i=0;i<8;i++){const w=3,z=z0-w*(i+.5);b.box(W,.3,2.9,w-.03,x0-.15,1.45,z);b.box(W,.3,3.4,w-.03,x0+.62,4.25,z,0,0,0,-29*D)}
+  /* right wall: low plinth, then a slanted face with a strip of lit windows between ribs */
+  const up=(y,d=0)=>[x1-(y-.9)*.72+d,y];
+  for(let i=0;i<8;i++){const w=3,z=z0-w*(i+.5),win=i>1&&i<7;
+    b.box(W,.3,.95,w-.03,x1+.12,.47,z);
+    const seg=(y0,y1)=>{const [ax,ay]=up(y0),[bx,by]=up(y1),L=Math.hypot(bx-ax,by-ay);b.box(W,.24,L,w-.03,(ax+bx)/2+.12,(ay+by)/2,z,0,0,0,Math.atan2(ax-bx,by-ay))};
+    if(win){seg(.9,2.05);seg(3.35,h);const [ax,ay]=up(2.05,.2),[bx,by]=up(3.35,.2),p=new THREE.Mesh(new THREE.PlaneGeometry(w-.34,Math.hypot(bx-ax,by-ay)),blind);p.position.set((ax+bx)/2,(ay+by)/2,z);p.rotation.order='ZYX';p.rotation.set(0,-90*D,Math.atan2(ax-bx,by-ay));g.add(p);
+      for(const k of [-1/6,1/6]) b.beam(K,[...up(2.05,.08),z+k*(w-.3)],[...up(3.35,.08),z+k*(w-.3)],.05,.05)}
+    else seg(.9,h);
+    b.beam(W,[...up(.6,-.12),z+w/2],[...up(h+.1,-.12),z+w/2],.3,.34)}
+  /* spots that graze the slanted wall */
+  for(let i=1;i<7;i++){const z=z0-3*(i+.5),[x,y]=up(5.05,-.16),f=decal(fan,0xffcf92,1.9,2.3,.5);f.position.set(up(4.45,-.14)[0],4.45,z);f.rotation.order='ZYX';f.rotation.set(0,-90*D,Math.atan2(.72,1)+Math.PI);g.add(f);b.cyl(M.spot,.05,.05,.03,x-.35,h-.42,z);grz.push(f.material)}
+  /* the black raking column that frames the workshop */
+  b.beam(K,[-6.9,0,-5.6],[-4.9,h,-7.2],.55,.36); b.beam(K,[-7.4,0,.6],[-5.7,h,-.6],.5,.34);
+  /* workshop mezzanine lights */
+  for(let i=0;i<4;i++) for(const x of [-9.6,-7.7]){c.box(M.steelDark,1.5,.07,.2,x,3.35,-.2-i*1.5).box(M.shop,1.44,.02,.05,x,3.3,-.25-i*1.5).box(M.shop,1.44,.02,.05,x,3.3,-.15-i*1.5);c.bar(K,[x-.5,3.4,-.2-i*1.5],[x-.5,h,-.2-i*1.5],.008).bar(K,[x+.5,3.4,-.2-i*1.5],[x+.5,h,-.2-i*1.5],.008)}
+  /* ducts, pipes, cable trays */
+  c.cyl(M.steelDark,.28,.28,20,-9.4,5.05,-5,90*D); for(let i=0;i<11;i++) c.cyl(M.steelDark,.3,.3,.05,-9.4,5.05,4-i*1.9,90*D);
+  for(const [x,r] of [[-10.2,.05],[-10.05,.035],[-9.95,.035]]) b.cyl(M.steelDark,r,r,22,x,4.35,-5,90*D);
+  c.box(M.steelDark,.36,.05,20,2.9,h-.62,-6).box(K,.06,.12,20,2.72,h-.6,-6).box(K,.06,.12,20,3.08,h-.6,-6);
+  /* runway lights in the floor */
+  const dots=[];for(let i=0;i<17;i++)for(const s of [-1,1]){const z=-3.4-i*.86,x=s*(1.55-i*.012);b.cyl(M.run,.026,.026,.012,x,.006,z);dots.push(x,.03,z)}
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(dots,3));const run=new THREE.Points(pg,new THREE.PointsMaterial({map:glow,color:0xdffaff,size:.34,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.8}));g.add(run);
+  /* wall signs, electric cabinets, fire door */
+  b.box(M.steelDark,.9,1.5,.22,-6.2,1.35,z1+.1,0,.02).box(K,.04,.3,.04,-5.86,1.35,z1+.24).box(M.steelDark,.6,.9,.18,6.9,1.6,z1+.1,0,.02).box(M.cyan,.16,.02,.01,6.9,1.92,z1+.2);
+  /* wall behind the desk: cast panels, a steel door and a service strip */
+  for(let i=0;i<7;i++){const w=(x1-x0)/7;b.box(W,w-.02,h,.3,x0+w*(i+.5),h/2,z0+.15)}
+  b.box(M.steelDark,2.3,2.5,.1,1,1.25,z0-.04,0,.015).box(K,.03,2.4,.03,1,1.25,z0-.1).box(K,2.6,.14,.2,1,2.58,z0-.06).box(M.ceil,1.2,.03,.05,1,2.49,z0-.12).box(M.cyan,.1,.16,.02,2.45,1.35,z0-.02);
+  for(const s of [-1,1])b.bar(M.chrome,[1+s*.12,1,z0-.13],[1+s*.12,1.5,z0-.13],.014);
+  b.build(g); c.build(roof); return {group:g,roof,run,tun,grz,blind}
+}
+const blind=new THREE.MeshBasicMaterial({map:paint(256,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fff0c8');g.addColorStop(.6,'#f2d9a0');g.addColorStop(1,'#c79c5b');x.fillStyle=g;x.fillRect(0,0,w,h);for(let i=0;i<h;i+=5){x.fillStyle=`rgba(90,60,20,${.05+rand()*.07})`;x.fillRect(0,i,w,1)}x.fillStyle='rgba(60,40,10,.12)';x.fillRect(0,0,w*.34,h)}),color:new THREE.Color(.95,.9,.8),side:THREE.DoubleSide});
+
+/* Polished floor: the hall is drawn once more from below and laid into the concrete, blurred by its roughness */
+export class Floor{
+  constructor(scene,size=.5){
+    this.cam=new THREE.PerspectiveCamera();this.mat4=new THREE.Matrix4();this.scale=size;this.on=true;
+    this.rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
+    const m=new THREE.MeshStandardMaterial({...M.floorTex,color:0x3b3c3d,envMapIntensity:.25,roughness:.85});m.userData.world=.26;
+    this.u={tMirror:{value:this.rt.texture},uMirror:{value:this.mat4},uAmt:{value:1}};
+    m.onBeforeCompile=s=>{Object.assign(s.uniforms,this.u);
+      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
+      s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vW;uniform sampler2D tMirror;uniform mat4 uMirror;uniform float uAmt;
+float h12(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}`).replace('#include <opaque_fragment>',`
+{vec4 q=uMirror*vec4(vW,1.);vec2 uv=q.xy/q.w;vec3 vd=normalize(cameraPosition-vW);vec3 wn=inverseTransformDirection(normal,viewMatrix);
+float r=clamp(roughnessFactor,.0,1.),d=length(cameraPosition-vW);vec2 off=wn.xz*.055;vec3 acc=vec3(0.);float a=h12(gl_FragCoord.xy)*6.283,rad=(.0022+.0085*r)*(1.+d*.05);
+for(int i=0;i<8;i++){float t=a*.35+float(i)*.7854;vec2 o=vec2(cos(t),sin(t)*1.7)*rad*(.45+.55*fract(float(i)*.618+.3));acc+=textureLod(tMirror,uv+off+o,1.7+r*2.3).rgb;}
+acc/=8.;float f=.13+.75*pow(1.-clamp(vd.y,0.,1.),2.6);outgoingLight+=min(acc,vec3(4.))*f*(1.2-r*.6)*uAmt;}
+#include <opaque_fragment>`)};
+    const geo=new THREE.PlaneGeometry(26,34);geo.rotateX(-90*D);geo.translate(0,0,-7);const u=geo.attributes.uv,p=geo.attributes.position;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)*.27,p.getZ(i)*.27);
+    this.mesh=new THREE.Mesh(geo,m);this.mesh.receiveShadow=true;scene.add(this.mesh)}
+  size(w,h){this.rt.setSize(Math.max(2,w*this.scale|0),Math.max(2,h*this.scale|0))}
+  render(r,scene,cam,hide){if(!this.on){this.u.uAmt.value=0;return}this.u.uAmt.value=1;const c=this.cam,p=cam.getWorldPosition(V()),d=cam.getWorldDirection(V()),up=V(0,1,0).applyQuaternion(cam.getWorldQuaternion(new THREE.Quaternion()));
+    c.fov=cam.fov;c.aspect=cam.aspect;c.near=.05;c.far=cam.far;c.position.set(p.x,-p.y,p.z);c.up.set(up.x,-up.y,up.z);c.lookAt(p.x+d.x,-(p.y+d.y),p.z+d.z);c.updateMatrixWorld();c.projectionMatrix.copy(cam.projectionMatrix);c.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
+    this.mat4.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
+    const vis=hide.map(o=>o.visible);hide.forEach(o=>o.visible=false);this.mesh.visible=false;const old=r.getRenderTarget(),su=r.shadowMap.autoUpdate;r.shadowMap.autoUpdate=false;r.setRenderTarget(this.rt);r.clear();r.render(scene,c);r.setRenderTarget(old);r.shadowMap.autoUpdate=su;this.mesh.visible=true;hide.forEach((o,i)=>o.visible=vis[i])}
+}
