@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PersonaX, a shop that learns you</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<meta name="description" content="Sample site for PersonaX: click around a small shop and watch your persona form and the shop rearrange itself.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+@view-transition{navigation:auto}
+:root{--deep:#160f3d;--lift:#241a5c;--mute:#625d80;--ease:cubic-bezier(.2,.8,.2,1);--pho:#22c7f2;--pad:clamp(16px,2.6vw,36px)}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{-webkit-text-size-adjust:100%;background:#fff}
+body{font:500 1rem/1.42 "Space Grotesk",system-ui,sans-serif;color:var(--deep);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--pho);outline-offset:2px}
+h1,h2,h3{letter-spacing:-.045em;line-height:1.03;font-weight:700}
+.both{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);min-height:100vh}
+.shop{padding:max(18px,env(safe-area-inset-top)) var(--pad) 40px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}
+.bar b{font-size:1.375rem;letter-spacing:-.05em}
+.bar span{color:var(--mute)}
+.hero{position:relative;overflow:hidden;border-radius:28px;min-height:236px;padding:clamp(22px,2.6vw,34px);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;background:var(--hc,#efedf8);transition:background .7s var(--ease)}
+.hero h1{font-size:clamp(2rem,3.7vw,3.375rem);max-width:10.5em;text-wrap:balance}
+.hero p{margin-top:8px;max-width:27em}
+.hero svg{position:absolute;right:3%;top:50%;height:88%;width:auto;transform:translateY(-50%) rotate(-6deg)}
+.cta{margin-top:16px;min-height:50px;padding:0 22px;border-radius:16px;background:var(--deep);color:#fff;font-weight:600;transition:transform .12s ease-out}
+.cta:active,.play button:active{transform:scale(.96)}
+.fresh{animation:swap .5s var(--ease)}
+@keyframes swap{from{opacity:0;transform:translateY(16px)}}
+.shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 12px;margin-top:20px}
+.it{position:relative;text-align:left;border-radius:22px;padding:0;will-change:transform}
+.it .p{display:grid;place-items:center;aspect-ratio:1;border-radius:22px;background:#f1eff9;transition:background .3s,transform .15s ease-out}
+.it:hover .p,.it:focus-visible .p{background:var(--c)}
+.it:active .p{transform:scale(.97)}
+.it svg{width:64%;height:64%}
+.it h3{font-size:1.0625rem;letter-spacing:-.03em;margin:9px 0 1px;line-height:1.15}
+.it span{color:var(--mute);font-size:.9375rem}
+.it .because{position:absolute;left:9px;top:9px;padding:4px 9px;border-radius:9px;background:#fff;color:var(--deep);font-size:.875rem;font-weight:600}
+
+.mind{position:sticky;top:0;height:100vh;min-height:620px;background:var(--deep);color:#fff;padding:max(18px,env(safe-area-inset-top)) var(--pad) 20px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.mind .top{display:flex;justify-content:space-between;align-items:center}
+.mind .top b{font-size:1.375rem;letter-spacing:-.05em}
+.seg{padding:6px 13px;border-radius:11px;background:var(--lift);font-weight:600}
+#orb{flex:1;min-height:180px;width:100%;display:block}
+.mind h2{font-size:clamp(1.75rem,2.7vw,2.5rem);min-height:1.03em}
+.mind>p{color:#c3bce8}
+.bars{display:grid;gap:9px}
+.bars div{display:grid;grid-template-columns:6.8em 1fr 2.9em;gap:12px;align-items:center;font-variant-numeric:tabular-nums}
+.bars i{height:12px;border-radius:6px;background:var(--lift);overflow:hidden}
+.bars i::after{content:"";display:block;height:100%;border-radius:6px;background:var(--c);transform:translateX(calc(var(--w,0)*1% - 100%));transition:transform .6s var(--ease)}
+.bars b{text-align:right}
+.feed{list-style:none;padding:0;height:78px;overflow:hidden;color:#c3bce8;font-size:.9375rem;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.feed li{padding:3px 0;animation:swap .4s var(--ease)}
+.feed b{color:#fff;font-weight:600}
+.play{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.play span{color:#c3bce8;margin-right:4px;width:100%}
+.play button{flex:1;min-height:46px;padding:0 10px;border-radius:14px;background:var(--lift);font-weight:600;transition:background .2s,transform .12s ease-out}
+.play button:hover{background:#33277a}
+.ghost{position:fixed;z-index:9;left:0;top:0;width:30px;height:30px;pointer-events:none;transition:transform .75s cubic-bezier(.5,0,.2,1),opacity .3s;opacity:0}
+footer{grid-column:1/-1;padding:20px var(--pad) 32px;color:var(--mute);font-size:.9375rem;display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between}
+footer a{color:var(--deep);font-weight:700}
+@media (max-width:1099px){.shelf{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:819px){
+  .both{display:flex;flex-direction:column}
+  .mind{order:-1}
+  .mind{height:auto;min-height:0;top:0;z-index:5;border-radius:0 0 26px 26px;display:grid;grid-template-columns:112px 1fr;gap:2px 14px;padding-bottom:14px}
+  .mind .top{grid-column:1/-1}
+  #orb{grid-row:2/5;height:112px;min-height:0;align-self:center}
+  .mind h2{font-size:1.5rem;align-self:end}
+  .mind>p{font-size:.9375rem;line-height:1.3}
+  .bars{gap:0;grid-template-columns:repeat(4,1fr);column-gap:6px}
+  .bars div{grid-template-columns:1fr;gap:0}.bars span,.bars b{display:none}.bars i{height:8px;margin-top:8px}
+  .feed{display:none}
+  .play{grid-column:1/-1;margin-top:10px}.play span{display:none}.play button{min-height:44px;font-size:.9375rem;padding:0 4px;white-space:nowrap}
+  .shop{scroll-margin-top:236px}
+  .shop{padding-top:18px}.hero{min-height:210px}.hero svg{height:92px;top:auto;bottom:8px;right:14px;transform:rotate(-6deg)}.hero{justify-content:flex-start}.hero p{max-width:none!important}
+}
+@media (max-width:819px){.shelf{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:560px) and (max-width:819px){.shelf{grid-template-columns:repeat(4,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="both">
+  <section class="shop">
+    <div class="bar"><b>Northlight</b><span>A small shop for good habits</span></div>
+    <div class="hero" id="hero"></div>
+    <div class="shelf" id="shelf"></div>
+  </section>
+  <aside class="mind" aria-live="polite">
+    <div class="top"><b>PersonaX</b><span class="seg" id="seg"></span></div>
+    <canvas id="orb" role="img" aria-label="The visitor's persona, shaped by what they look at"></canvas>
+    <h2 id="name"></h2><p id="line"></p>
+    <div class="bars" id="bars"></div>
+    <ul class="feed" id="feed"></ul>
+    <div class="play"><span>Browse the shop yourself, or watch a visitor:</span><button data-v="0">Maya</button><button data-v="1">Ravi</button><button data-v="2">Noor</button><button data-v="-1">Forget me</button></div>
+  </aside>
+  <footer><span>Everything happens in your browser. Nothing you click is stored or sent.</span><a href="../projects/personax.html">About this project</a></footer>
+</div>
+<svg class="ghost" id="ghost" viewBox="0 0 30 30"><path d="M4 3L25 13L15 16L11 26Z" fill="#160f3d" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>
+<script>
+{
+const $=s=>document.querySelector(s);
+const T={run:{n:'Running',c:'#ff5c45'},cof:{n:'Coffee',c:'#ffb01f'},pho:{n:'Photography',c:'#22c7f2'},rea:{n:'Reading',c:'#8be04e'}},KEY=Object.keys(T);
+const G={ // flat 100x100 drawings
+ shoe:'<path d="M8 40C16 46 28 42 34 32C44 46 60 52 78 54C90 56 94 62 94 70H8C6 58 6 48 8 40Z" fill="#ff5c45"/><path d="M6 69H95V74C94 80 88 81 82 81H14C8 81 6 76 6 69Z" fill="#160f3d"/><path d="M42 42L50 36M50 47L58 41M58 51L66 45" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+ watch:'<rect x="36" y="4" width="28" height="92" rx="8" fill="#160f3d"/><rect x="24" y="24" width="52" height="52" rx="17" fill="#ff5c45"/><rect x="31" y="31" width="38" height="38" rx="11" fill="#160f3d"/><path d="M50 38V50L58 55" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ cap:'<path d="M16 60C16 34 34 24 52 24C72 24 82 40 82 60Z" fill="#ff5c45"/><path d="M50 60H92C98 60 98 70 90 70H16V60Z" fill="#160f3d"/><circle cx="50" cy="24" r="4" fill="#160f3d"/>',
+ kettle:'<path d="M28 40H68L76 84H20Z" fill="#160f3d"/><path d="M68 50C84 44 80 26 96 24" stroke="#160f3d" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M28 48C4 44 4 78 22 76" stroke="#ffb01f" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M34 40C34 28 62 28 62 40Z" fill="#ffb01f"/><circle cx="48" cy="26" r="5" fill="#160f3d"/>',
+ mug:'<path d="M18 32H72V66C72 80 62 86 45 86S18 80 18 66Z" fill="#ffb01f"/><path d="M72 42C94 38 94 70 71 68" stroke="#ffb01f" stroke-width="8" fill="none"/><ellipse cx="45" cy="32" rx="27" ry="8" fill="#160f3d"/><path d="M34 18C38 12 32 10 36 4M52 18C56 12 50 10 54 4" stroke="#160f3d" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ beans:'<path d="M24 22H76L82 92H18Z" fill="#160f3d"/><path d="M24 22L30 8H70L76 22Z" fill="#ffb01f"/><ellipse cx="50" cy="58" rx="15" ry="21" fill="#ffb01f" transform="rotate(28 50 58)"/><path d="M57 42C46 52 56 62 43 74" stroke="#160f3d" stroke-width="4" fill="none"/>',
+ camera:'<path d="M34 24L40 14H60L66 24Z" fill="#160f3d"/><rect x="8" y="24" width="84" height="58" rx="12" fill="#160f3d"/><rect x="8" y="40" width="84" height="24" fill="#22c7f2"/><circle cx="50" cy="53" r="21" fill="#fff"/><circle cx="50" cy="53" r="15" fill="#160f3d"/><circle cx="45" cy="48" r="4" fill="#fff"/>',
+ lens:'<rect x="26" y="8" width="48" height="26" rx="6" fill="#160f3d"/><rect x="20" y="34" width="60" height="38" rx="6" fill="#22c7f2"/><path d="M30 34V72M42 34V72M54 34V72M66 34V72" stroke="#160f3d" stroke-width="4"/><rect x="26" y="72" width="48" height="20" rx="6" fill="#160f3d"/>',
+ print:'<rect x="14" y="8" width="72" height="84" rx="5" fill="#160f3d"/><rect x="21" y="15" width="58" height="56" fill="#22c7f2"/><circle cx="62" cy="30" r="7" fill="#fff"/><path d="M21 71L42 42L56 60L64 50L79 71Z" fill="#160f3d"/>',
+ novel:'<path d="M20 12H74C80 12 82 16 82 20V88H28C22 88 18 84 18 78V16C18 13 19 12 20 12Z" fill="#8be04e"/><path d="M18 78C18 72 22 70 28 70H82V88H28C22 88 18 84 18 78Z" fill="#160f3d"/><path d="M34 28H66M34 40H56" stroke="#160f3d" stroke-width="6" stroke-linecap="round"/>',
+ lamp:'<path d="M34 12H66L82 46H18Z" fill="#8be04e"/><path d="M50 46V84" stroke="#160f3d" stroke-width="7"/><rect x="26" y="82" width="48" height="9" rx="4.5" fill="#160f3d"/>',
+ notes:'<rect x="22" y="8" width="60" height="84" rx="7" fill="#160f3d"/><path d="M36 30H68M36 44H68M36 58H56" stroke="#8be04e" stroke-width="6" stroke-linecap="round"/><path d="M14 22H28M14 40H28M14 58H28M14 76H28" stroke="#8be04e" stroke-width="5" stroke-linecap="round"/>'};
+const I=[['shoe','Daybreak runners','run',96],['mug','Slow morning mug','cof',18],['camera','Pocket film camera','pho',140],['novel','The long way home','rea',14],['watch','Pace watch','run',120],['kettle','Pour-over kettle','cof',62],['lens','50 mm lens','pho',210],['lamp','Reading lamp','rea',54],['cap','Rain cap','run',28],['beans','House beans','cof',16],['print','Print kit','pho',38],['notes','Pocket notebook','rea',9]].map(([g,n,t,p],i)=>({g,n,t,p,i,seen:0}));
+const LINE={run:['Up before the sun','Your next run, sorted','Shoes, watch and cap picked for early miles.','See running gear'],cof:['The slow brewer','A better first cup','Everything for the ten quiet minutes before the day.','Build a coffee corner'],pho:['Always framing a shot','Chase the good light','Film, glass and prints for people who stop to look.','Open the darkroom'],rea:['One more chapter','Stay in with a book','A lamp, a story and somewhere to write it down.','Find your next read']};
+const PAIR={'run+cof':'Runs first, coffee after','cof+run':'Coffee first, then miles','cof+rea':'Slow mornings, long chapters','rea+cof':'A book and a full mug','pho+run':'Finds new streets on foot','run+pho':'Runs with a camera in reach','pho+rea':'Collects quiet stories','rea+pho':'Reads pictures like pages','pho+cof':'Waits for light in cafés','cof+pho':'Shoots after the second cup','run+rea':'Audiobooks at kilometre five','rea+run':'Thinks best when moving'};
+let W,events,idle,order,saved;
+const total=()=>KEY.reduce((s,k)=>s+W[k],0),rank=()=>[...KEY].sort((a,b)=>W[b]-W[a]);
+const segment=()=>idle>14&&events>0?'Drifting away':saved>1||events>8?'High value':events>2?'Active':'New here';
+$('#bars').innerHTML=KEY.map(k=>`<div style="--c:${T[k].c}"><span>${T[k].n}</span><i id="b-${k}"></i><b id="n-${k}">0%</b></div>`).join('');
+$('#shelf').innerHTML=I.map(x=>`<button class="it" data-i="${x.i}" style="--c:${T[x.t].c}55"><div class="p"><svg viewBox="0 0 100 100" aria-hidden="true">${G[x.g]}</svg></div><h3>${x.n}</h3><span>$${x.p}</span></button>`).join('');
+const cards=[...document.querySelectorAll('.it')];
+let shown='';
+function hero(){
+  const r=rank(),t=total(),drift=idle>14&&events>0,key=t<.8?'none':r[0]+(drift?'d':'')+(saved>1?'v':'');if(key===shown)return;shown=key;
+  const h=$('#hero');
+  if(key==='none'){h.style.setProperty('--hc','#efedf8');h.innerHTML=`<div class="fresh"><h1>Good things for good habits</h1><p>We do not know you yet, so here is a bit of everything.</p></div>`;return}
+  const l=LINE[r[0]],it=I.filter(x=>x.t===r[0]).sort((a,b)=>b.seen-a.seen)[0];h.style.setProperty('--hc',T[r[0]].c);
+  h.innerHTML=`<svg class="fresh" viewBox="0 0 100 100" aria-hidden="true">${G[it.g].replaceAll(T[r[0]].c,'#fff')}</svg><div class="fresh"><h1>${drift?`Still thinking about the ${it.n.toLowerCase()}?`:l[1]}</h1><p style="max-width:20em">${drift?'It is still here. So is free delivery until midnight.':saved>1?'You know what you like. Take 10% off the set.':l[2]}</p><button class="cta">${drift?'Pick up where I left off':l[3]}</button></div>`;
+  h.querySelector('.cta').onclick=()=>touch(it,1.4,'Tapped the offer for');
+}
+/* The shelf slides into its new order instead of blinking */
+function arrange(){
+  const t=total(),v=x=>(t>.8?W[x.t]/t*10:0)+Math.min(1.2,x.seen*.25)-x.i*.01,next=[...I].sort((a,b)=>v(b)-v(a)).map(x=>x.i);
+  if(next.join()===order.join())return;
+  const from=new Map(cards.map(c=>[c,c.getBoundingClientRect()]));order=next;order.forEach(i=>$('#shelf').append(cards[i]));
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  cards.forEach(c=>{const a=from.get(c),b=c.getBoundingClientRect(),x=a.left-b.left,y=a.top-b.top;if(x||y)c.animate([{transform:`translate(${x}px,${y}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'})});
+}
+function mark(){const r=rank()[0],t=total();cards.forEach((c,i)=>{const b=c.querySelector('.because'),show=t>2.2&&I[i].t===r&&order.indexOf(i)<3;if(show&&!b)c.insertAdjacentHTML('beforeend','<div class="because fresh">For you</div>');else if(!show&&b)b.remove()})}
+function paint(){
+  const t=total(),r=rank();
+  KEY.forEach(k=>{const p=t?Math.round(W[k]/t*100):0;$('#b-'+k).style.setProperty('--w',p);$('#n-'+k).textContent=p+'%'});
+  const two=t&&W[r[1]]/t>.24,nm=t<.8?'Someone new':two?PAIR[r[0]+'+'+r[1]]:LINE[r[0]][0];
+  if($('#name').textContent!==nm){$('#name').textContent=nm;$('#name').classList.remove('fresh');void $('#name').offsetWidth;$('#name').classList.add('fresh')}
+  const s=segment();$('#seg').textContent=s;$('#line').textContent=t<.8?'No history, no guesses. Tap anything to begin.':s==='Drifting away'?'Went quiet, so the shop is trying one honest nudge.':s==='High value'?'Clear taste, coming back. Worth a real offer.':'Taking shape. Every tap changes the picture.';
+  hero();arrange();mark();
+}
+function touch(x,w,verb){KEY.forEach(k=>W[k]*=.9);W[x.t]+=w;x.seen+=w;events++;idle=0;const l=document.createElement('li');l.innerHTML=`${verb} <b>${x.n}</b>, ${T[x.t].n.toLowerCase()} up`;$('#feed').prepend(l);while($('#feed').children.length>5)$('#feed').lastChild.remove();paint()}
+const open=x=>{if(x.seen>=2)saved++;touch(x,x.seen>=2?2:1.1,x.seen>=2?'Saved':'Opened')};
+$('#shelf').onclick=e=>{const b=e.target.closest('.it');if(b)open(I[b.dataset.i])};
+/* Looking counts too, only less */
+let dwell;cards.forEach((c,i)=>{c.onpointerenter=e=>{if(e.pointerType!=='mouse')return;clearTimeout(dwell);dwell=setTimeout(()=>touch(I[i],.35,'Looked at'),900)};c.onpointerleave=()=>clearTimeout(dwell)});
+function forget(){W={run:0,cof:0,pho:0,rea:0};events=0;idle=0;saved=0;I.forEach(x=>x.seen=0);order=I.map(x=>x.i);shown='';$('#feed').innerHTML='';order.forEach(i=>$('#shelf').append(cards[i]));paint()}
+setInterval(()=>{idle++;if(idle===15)paint()},1000);
+/* Watch a visitor: a pointer walks the same shop */
+const V=[['mug','kettle','novel','mug','lamp','beans','novel'],['shoe','watch','beans','shoe','cap','watch','shoe'],['camera','print','shoe','lens','camera','print','lens']];let tour=0;
+async function visit(n){
+  const me=++tour,g=$('#ghost'),wait=ms=>new Promise(r=>setTimeout(r,ms));forget();if(innerWidth<820)$('.shop').scrollIntoView();
+  g.style.opacity=1;
+  for(const id of V[n]){const x=I.find(x=>x.g===id),c=cards[x.i];const b0=c.getBoundingClientRect();if(b0.bottom>innerHeight||b0.top<(innerWidth<820?$('.mind').offsetHeight:0))scrollBy({top:b0.top-innerHeight*.5,behavior:'smooth'}),await wait(450);if(me!==tour)return;const b=c.getBoundingClientRect();g.style.transform=`translate(${b.left+b.width*.55}px,${b.top+b.width*.5}px)`;await wait(900);if(me!==tour)return;c.querySelector('.p').animate([{transform:'scale(1)'},{transform:'scale(.92)'},{transform:'scale(1)'}],260);open(x);await wait(850);if(me!==tour)return}
+  g.style.opacity=0;
+}
+document.querySelectorAll('.play button').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if(v<0){tour++;$('#ghost').style.opacity=0;forget()}else visit(v)});
+/* The persona itself: each interest pulls the shape its own way */
+const cur={run:0,cof:0,pho:0,rea:0},AT={run:-Math.PI/2,cof:0,rea:Math.PI/2,pho:Math.PI};
+function orb(t){
+  const cv=$('#orb'),d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==(w*d|0)||cv.height!==(h*d|0)){cv.width=w*d;cv.height=h*d}
+  const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);const R=Math.min(w,h)*.47,s=total()||1;
+  KEY.forEach(k=>cur[k]+=((total()?W[k]/s:0)-cur[k])*.06);
+  x.translate(w/2,h/2);const grow=Math.min(1,total()/5);
+  for(let ring=7;ring>=1;ring--){
+    x.beginPath();for(let i=0;i<=160;i++){const a=i/160*Math.PI*2;let r=.3+.12*grow;for(const k of KEY){const q=Math.cos(a-AT[k]);if(q>0)r+=cur[k]*Math.pow(q,2.4)*.62}
+      r+=Math.sin(a*3+t/1700)*.012+Math.sin(a*5-t/1300)*.009;r*=R*ring/7;x[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+    x.closePath();
+    if(ring===7){const g=x.createConicGradient?x.createConicGradient(-Math.PI/2,0,0):null;if(g){[['run',0],['cof',.25],['rea',.5],['pho',.75],['run',1]].forEach(([k,p])=>g.addColorStop(p,total()>.5?T[k].c:'#4a3d96'));x.fillStyle=g;x.globalAlpha=.95;x.fill();x.globalAlpha=1}}
+    else{x.strokeStyle='rgba(22,15,61,.42)';x.lineWidth=2;x.stroke()}
+  }
+  requestAnimationFrame(orb);
+}
+forget();requestAnimationFrame(orb);
+}
+</script>
+<script>
+// Shown inside the project page: ask that page to show its details, since the frame can't move it.
+if(window.name==='sample') document.querySelector('a[href="../projects/personax.html"]').addEventListener('click',e=>{e.preventDefault();parent.postMessage('about-project','*')});
+</script>
+</body>
+</html>

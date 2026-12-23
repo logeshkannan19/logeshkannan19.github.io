@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DropAgent, a shop that stocks itself</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<meta name="description" content="Sample site for DropAgent: five agents research, score, choose, price and publish products while you watch.">
+<meta name="theme-color" content="#ffd60a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&display=swap">
+<style>
+@view-transition{navigation:auto}
+:root{--y:#ffd60a;--k:#000;--b:#1f4bff;--r:#ff3b2f;--ease:cubic-bezier(.2,.8,.2,1);--pad:clamp(16px,2.4vw,34px);--bd:3px solid #000}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:var(--y);-webkit-text-size-adjust:100%}
+body{font:500 1rem/1.4 Archivo,system-ui,sans-serif;color:var(--k);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+h1,h2{font-stretch:125%;font-weight:900;letter-spacing:-.045em;line-height:.95}
+.num{font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:20px;padding:max(16px,env(safe-area-inset-top)) var(--pad) 14px}
+.logo{font-weight:900;font-stretch:125%;font-size:1.375rem;letter-spacing:-.05em;margin-right:auto}
+.run{min-height:52px;padding:0 26px;background:var(--k);color:var(--y);font-weight:800;border:var(--bd);transition:transform .12s ease-out}
+.run:active{transform:scale(.97)}
+.line{display:grid;grid-template-columns:repeat(5,1fr);border-block:var(--bd);background:#fff}
+.line li{list-style:none;padding:14px var(--pad) 13px 18px;border-left:var(--bd);position:relative;overflow:hidden;min-height:92px}
+.line li:first-child{border-left:0;padding-left:var(--pad)}
+ol.line{padding:0}
+.line b,.line span{position:relative;display:block}
+.line b{font-weight:800;font-size:1.1875rem;letter-spacing:-.03em}
+.line span{font-size:.9375rem;line-height:1.28;margin-top:2px}
+.line li::before{content:"";position:absolute;inset:0;background:var(--b);transform:translateX(-101%)}
+.line li.on::before,.line li.ok::before{transform:none;transition:transform var(--t,1.6s) linear}
+.line li.ok::before{background:#000;transition:none}
+.line li.on,.line li.ok{color:#fff}
+.main{display:grid;grid-template-columns:262px minmax(0,1fr) 340px;align-items:stretch}
+.brain{padding:24px var(--pad);display:grid;gap:13px;align-content:start}
+.brain h1{font-size:2.125rem;margin-bottom:8px}
+.brain label{display:flex;justify-content:space-between;font-weight:700}
+.brain input{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:none;display:block;cursor:pointer}
+.brain input::-webkit-slider-runnable-track{height:12px;border:var(--bd);background:linear-gradient(90deg,#000 var(--f,50%),#fff 0)}
+.brain input::-moz-range-track{height:8px;border:var(--bd);background:linear-gradient(90deg,#000 var(--f,50%),#fff 0)}
+.brain input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:28px;margin-top:-11px;background:var(--r);border:var(--bd)}
+.brain input::-moz-range-thumb{width:14px;height:22px;border-radius:0;background:var(--r);border:var(--bd)}
+.how{display:grid;grid-template-columns:1fr 1fr;border:var(--bd);background:#fff}
+.how button{min-height:46px;font-weight:700;font-size:.9688rem}
+.how button:nth-child(even){border-left:var(--bd)}.how button:nth-child(n+3){border-top:var(--bd)}
+.how [aria-pressed=true]{background:var(--b);color:#fff}
+.brain p{font-size:.9688rem}
+.board{border-inline:var(--bd);background:#fff;padding:18px;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:12px;min-height:600px}
+.card{position:relative;border:var(--bd);background:#fff;display:flex;flex-direction:column;transition:opacity .4s,filter .4s}
+.card .pic{flex:1;min-height:92px;display:grid;place-items:center;background:var(--bg);overflow:hidden}
+.card svg{height:min(78%,112px);width:auto;max-width:78%}
+.card h3{font-size:.9688rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;padding:8px 9px 0}
+.card .row{display:flex;justify-content:space-between;gap:6px;padding:1px 9px 7px;font-size:.9375rem}
+.card .score{position:absolute;right:-3px;top:-3px;min-width:46px;padding:3px 7px;background:#000;color:#fff;font-weight:900;font-size:1.125rem;text-align:center;opacity:0;transform:scale(.4);transition:.3s var(--ease)}
+.bar{display:flex;height:10px;border-top:var(--bd);background:#fff;box-sizing:content-box}
+.bar i{width:calc(var(--v,0)*1%);transition:width .7s var(--ease)}
+.bar i:nth-child(1){background:var(--b)}.bar i:nth-child(2){background:var(--r)}.bar i:nth-child(3){background:var(--y)}.bar i:nth-child(4){background:#000}
+.s0 .card{opacity:.14}
+.s2 .score,.s3 .score,.s4 .score,.s5 .score{opacity:1;transform:none}
+.s3 .card.no,.s4 .card.no,.s5 .card.no{opacity:.34;filter:grayscale(1)}
+.s3 .card.yes .score,.s4 .card.yes .score,.s5 .card.yes .score{background:var(--r)}
+.shop{display:flex;flex-direction:column;background:#000;color:#fff;padding:22px 22px 20px}
+.shop h2{font-size:1.625rem}
+.shop>p{color:#cfcfcf;margin:6px 0 14px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slot{aspect-ratio:1/1.13;border:3px dashed #6b6b6b;color:#cfcfcf;display:flex;flex-direction:column;text-align:left}
+.slot.full{border:0;background:#fff;color:#000}
+.slot .pic{flex:1;min-height:0;display:grid;place-items:center;background:var(--bg)}
+.slot svg{height:74%;max-height:92px;width:auto}
+.slot h3{font-size:.9063rem;font-weight:800;letter-spacing:-.02em;padding:7px 9px 0;line-height:1.12}
+.slot b{padding:0 9px 7px;font-weight:900}
+.talk{list-style:none;padding:0;margin-top:16px;flex:1;min-height:176px;max-height:236px;overflow:hidden;font-size:.9375rem;line-height:1.35;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.talk li{padding:7px 0;border-top:1px solid #3a3a3a;animation:up .35s var(--ease)}
+.talk li:first-child{border:0}
+.talk b{color:var(--y);font-weight:800}
+@keyframes up{from{opacity:0;transform:translateY(-8px)}}
+.till{display:flex;justify-content:space-between;align-items:baseline;border-top:3px solid #fff;padding-top:12px;margin-top:auto}
+.till b{font-size:1.875rem;font-weight:900;font-stretch:125%;letter-spacing:-.05em}
+footer{border-top:var(--bd);padding:20px var(--pad) 34px;display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between;font-size:.9688rem}
+footer a{color:#000;font-weight:800}
+.fly{position:fixed;z-index:20;pointer-events:none;border:var(--bd);background:var(--bg);display:grid;place-items:center}
+.fly svg{height:76%;width:auto}
+@media (max-width:1179px){.main{grid-template-columns:250px minmax(0,1fr)}.board{border-right:0}.shop{grid-column:1/-1;border-top:var(--bd);display:grid;grid-template-columns:1fr 1.3fr;gap:0 28px}.slots{grid-row:3;grid-template-columns:repeat(2,1fr)}.shop>p{grid-column:1}.talk{grid-column:2;grid-row:1/4;margin:0}.till{grid-column:1/-1;margin-top:16px}}
+@media (max-width:819px){
+  .line li{padding:10px 8px 9px;min-height:0;text-align:center}.line li:first-child{padding-left:8px}.line span{display:none}.line b{font-size:.875rem;letter-spacing:-.04em}
+  .main{grid-template-columns:1fr}.board{order:-1;border:0;border-bottom:var(--bd);grid-template-columns:repeat(3,1fr);gap:8px;padding:12px var(--pad);min-height:0;grid-auto-rows:auto}
+  .card .pic{height:84px;min-height:0;flex:none}.card h3{font-size:.875rem;padding:6px 7px 0}.card .row{padding:0 7px 5px;font-size:.875rem}.card .row span:last-child:not(:first-child){display:none}
+  .shop{display:flex}.talk{margin-top:16px}
+}
+@media (max-width:359px){.line b{font-size:.75rem}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="logo">DropAgent</div><button class="run" id="run">Open the shop</button></header>
+<ol class="line" id="line"><li><b>Research</b><span>Finds what suppliers have</span></li><li><b>Analyze</b><span>Scores every product</span></li><li><b>Select</b><span>Keeps the best four</span></li><li><b>Price</b><span>Sets a price that sells</span></li><li><b>Publish</b><span>Puts it on the shelf</span></li></ol>
+<main class="main">
+  <section class="brain"><h1>Tell it what matters.</h1>
+    <div><label for="w0">Demand <b class="num"></b></label><input type="range" id="w0" min="0" max="100" step="5" value="40"></div>
+    <div><label for="w1">Rating <b class="num"></b></label><input type="range" id="w1" min="0" max="100" step="5" value="20"></div>
+    <div><label for="w2">Popularity <b class="num"></b></label><input type="range" id="w2" min="0" max="100" step="5" value="20"></div>
+    <div><label for="w3">Profit <b class="num"></b></label><input type="range" id="w3" min="0" max="100" step="5" value="20"></div>
+    <div class="how" id="how" role="group" aria-label="Pricing"><button aria-pressed="true">Match rivals</button><button aria-pressed="false">Cost plus</button><button aria-pressed="false">Premium</button><button aria-pressed="false">Undercut</button></div><p id="hown"></p>
+  </section>
+  <section class="board s0" id="board" aria-label="Products being considered"></section>
+  <aside class="shop"><h2>Your shop</h2><p id="state">Empty. Press Open the shop.</p><div class="slots" id="slots"></div><ul class="talk" id="talk" aria-live="polite"></ul><div class="till num"><span>Sample profit</span><b id="till">$0</b></div></aside>
+</main>
+<footer><span>Products, prices and orders are made up. Nothing here is for sale.</span><a href="../projects/dropagent.html">About this project</a></footer>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const W='#fff',R='#ff3b2f',B='#1f4bff',Y='#ffd60a';
+const A={
+ lamp:`<path d="M30 14L70 34L52 58L18 38Z" fill="${R}" stroke="#000" stroke-width="5"/><path d="M50 32L76 54L56 86" fill="none" stroke="#000" stroke-width="7"/><rect x="34" y="84" width="46" height="10" fill="#000"/>`,
+ bottle:`<rect x="38" y="6" width="24" height="16" fill="#000"/><path d="M34 24H66L72 40V94H28V40Z" fill="${W}" stroke="#000" stroke-width="5"/><rect x="28" y="54" width="44" height="22" fill="${B}"/>`,
+ phones:`<path d="M18 60V48C18 8 82 8 82 48V60" fill="none" stroke="#000" stroke-width="9"/><rect x="8" y="54" width="24" height="36" fill="${Y}" stroke="#000" stroke-width="5"/><rect x="68" y="54" width="24" height="36" fill="${Y}" stroke="#000" stroke-width="5"/>`,
+ plant:`<path d="M50 62C46 30 20 26 12 14C36 8 52 22 52 44C54 20 72 6 90 10C88 34 66 40 54 62Z" fill="${B}" stroke="#000" stroke-width="5"/><path d="M26 60H76L70 94H32Z" fill="${W}" stroke="#000" stroke-width="5"/>`,
+ pack:`<path d="M36 18V8H64V18" fill="none" stroke="#000" stroke-width="7"/><rect x="18" y="18" width="64" height="76" rx="16" fill="${R}" stroke="#000" stroke-width="5"/><rect x="28" y="54" width="44" height="28" fill="${W}" stroke="#000" stroke-width="5"/><path d="M28 36H72" stroke="#000" stroke-width="5"/>`,
+ brolly:`<path d="M6 52C10 6 90 6 94 52Z" fill="${Y}" stroke="#000" stroke-width="5"/><path d="M34 52C36 26 48 14 50 12C52 14 64 26 66 52" fill="none" stroke="#000" stroke-width="5"/><path d="M50 52V84C50 96 34 96 34 84" fill="none" stroke="#000" stroke-width="7"/>`,
+ keys:`<rect x="4" y="30" width="92" height="42" fill="${W}" stroke="#000" stroke-width="5"/><path d="M14 42H24M32 42H42M50 42H60M68 42H86M14 54H32M40 54H50M58 54H68M76 54H86" stroke="#000" stroke-width="6"/><path d="M26 64H74" stroke="${R}" stroke-width="6"/>`,
+ speaker:`<rect x="22" y="6" width="56" height="88" fill="${B}" stroke="#000" stroke-width="5"/><circle cx="50" cy="28" r="10" fill="${W}" stroke="#000" stroke-width="5"/><circle cx="50" cy="64" r="19" fill="${W}" stroke="#000" stroke-width="5"/><circle cx="50" cy="64" r="6"/>`,
+ candle:`<path d="M50 6C62 20 60 32 50 34C40 32 38 20 50 6Z" fill="${R}" stroke="#000" stroke-width="5"/><path d="M50 34V46" stroke="#000" stroke-width="5"/><rect x="24" y="46" width="52" height="46" fill="${W}" stroke="#000" stroke-width="5"/><rect x="34" y="60" width="32" height="18" fill="${Y}"/>`,
+ mat:`<path d="M28 30H92V72H28" fill="${B}" stroke="#000" stroke-width="5"/><circle cx="28" cy="51" r="21" fill="${W}" stroke="#000" stroke-width="5"/><path d="M28 51A9 9 0 1 1 19 44" fill="none" stroke="#000" stroke-width="5"/><path d="M66 30V72" stroke="${Y}" stroke-width="8"/>`,
+ clock:`<circle cx="50" cy="52" r="38" fill="${W}" stroke="#000" stroke-width="6"/><path d="M50 30V52L66 62" fill="none" stroke="#000" stroke-width="7"/><path d="M16 14L28 6M84 14L72 6" stroke="${R}" stroke-width="9"/>`,
+ shades:`<path d="M4 36H96" stroke="#000" stroke-width="7"/><path d="M8 38H44V54C44 70 10 70 8 54Z" fill="${R}" stroke="#000" stroke-width="5"/><path d="M56 38H92V54C90 70 56 70 56 54Z" fill="${R}" stroke="#000" stroke-width="5"/>`};
+// name, art, cost, market price, demand, rating, popularity, tile
+const P=[['Clamp lamp','lamp',14,39,71,88,62,Y],['Steel bottle','bottle',7,24,93,91,88,Y],['Studio headphones','phones',31,79,86,84,92,B],['Pot plant kit','plant',9,26,58,79,47,Y],['Roll-top pack','pack',22,68,89,93,74,Y],['Storm umbrella','brolly',11,32,42,86,38,B],['Low-key keyboard','keys',34,72,67,72,81,Y],['Shelf speaker','speaker',26,64,78,69,70,Y],['Cedar candle','candle',5,22,64,90,59,B],['Travel mat','mat',12,36,83,77,66,Y],['Bell clock','clock',10,28,35,81,29,B],['Red shades','shades',6,29,74,64,85,Y]].map(([n,a,c,m,d,r,p,bg],i)=>({i,n,a,c,m,f:[d,r,p,0],bg}));
+const HOW=[['Just under what other shops ask.',p=>p.m*.96],['What it costs, plus sixty percent.',p=>p.c*1.6],['Priced as the good one.',p=>p.m*1.24],['Thin margin, fast start.',p=>p.c*1.28]];
+const w=[40,20,20,20];let how=0,st=0,run=0,till=0,order=1040,timer;
+const price=p=>Math.max(p.c+2,Math.round(HOW[how][1](p)))-.01,score=p=>{const s=w.reduce((a,b)=>a+b,0)||1;p.f[3]=Math.min(100,(price(p)-p.c)/price(p)*135);return p.f.reduce((a,v,i)=>a+v*w[i]/s,0)};
+const art=p=>`<svg viewBox="0 0 100 100" aria-hidden="true">${A[p.a]}</svg>`;
+$('#board').innerHTML=P.map(p=>`<div class="card" style="--bg:${p.bg}"><div class="pic">${art(p)}</div><h3>${p.n}</h3><div class="row num"><span class="pr">Costs $${p.c}</span><span>${p.f[1]/20|0}.${(p.f[1]%20)/2|0} stars</span></div><div class="bar"><i></i><i></i><i></i><i></i></div><div class="score num"></div></div>`).join('');
+const cards=$$('.card'),slots=()=>$('#slots').innerHTML='<div class="slot"></div>'.repeat(4);slots();
+const top4=()=>[...P].sort((a,b)=>score(b)-score(a)).slice(0,4);
+function flip(els,fn){const a=els.map(e=>e.getBoundingClientRect());fn();if(still)return;els.forEach((e,i)=>{const b=e.getBoundingClientRect(),x=a[i].left-b.left,y=a[i].top-b.top;if(x||y)e.animate([{transform:`translate(${x}px,${y}px)`},{transform:'none'}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)'})})}
+function paint(){
+  const s=w.reduce((a,b)=>a+b,0)||1,best=top4();
+  w.forEach((v,i)=>{const el=$('#w'+i);el.previousElementSibling.lastElementChild.textContent=Math.round(v/s*100)+'%';el.style.setProperty('--f',v+'%')});
+  $('#hown').textContent=HOW[how][0];$('#board').className='board s'+st;
+  P.forEach((p,i)=>{const c=cards[i],sc=score(p);c.querySelector('.score').textContent=Math.round(sc);[...c.querySelectorAll('.bar i')].forEach((b,j)=>b.style.setProperty('--v',st>1?p.f[j]*w[j]/s:0));const yes=best.includes(p);c.classList.toggle('yes',yes);c.classList.toggle('no',!yes);c.querySelector('.pr').textContent=st>3&&yes?'$'+price(p).toFixed(2):'Costs $'+p.c});
+  if(st>2){const o=[...P].sort((a,b)=>score(b)-score(a)).map(p=>cards[p.i]);if([...$('#board').children].some((c,i)=>c!==o[i]))flip(cards,()=>o.forEach(c=>$('#board').append(c)))}
+  $$('#line li').forEach((l,i)=>{l.className=i+1<st||st>5?'ok':i+1===st&&run?'on':i+1<=st&&!run?'ok':''});
+}
+function say(who,t){const l=document.createElement('li');l.innerHTML=`<b>${who}</b> ${t}`;$('#talk').prepend(l);while($('#talk').children.length>6)$('#talk').lastChild.remove()}
+function shelve(p,i,fly){const s=$('#slots').children[i];const put=()=>{s.className='slot full';s.style.setProperty('--bg',p.bg);s.innerHTML=`<div class="pic">${art(p)}</div><h3>${p.n}</h3><b class="num">$${price(p).toFixed(2)}</b>`};
+  if(!fly||still)return put();const a=cards[p.i].querySelector('.pic').getBoundingClientRect(),b=s.getBoundingClientRect(),f=document.createElement('div');f.className='fly';f.style.cssText=`--bg:${p.bg};left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height*.7}px`;f.innerHTML=art(p);document.body.append(f);
+  f.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width})`,transformOrigin:'0 0'},{transform:'none',transformOrigin:'0 0'}],{duration:650,easing:'cubic-bezier(.4,0,.1,1)'}).onfinish=()=>{f.remove();put()}}
+const CITY=['Lisbon','Chennai','Oslo','Nairobi','Toronto','Osaka','Lima','Leeds'];
+function sell(){const b=top4(),p=b[(order*7)%4];order++;const g=price(p)-p.c;till+=g;$('#till').textContent='$'+Math.round(till);say('Order '+order,`${p.n} to ${CITY[order%8]}. Supplier told, $${g.toFixed(2)} kept.`)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function go(){
+  const me=++run;clearInterval(timer);till=0;$('#till').textContent='$0';$('#talk').innerHTML='';slots();$('#run').textContent='Start again';st=0;cards.forEach(c=>{c.style.opacity='';$('#board').append(c)});
+  const step=async(n,ms,state)=>{st=n;document.documentElement.style.setProperty('--t',ms/1000+'s');$('#state').textContent=state;paint();await wait(ms);return me!==run};
+  st=1;paint();cards.forEach((c,i)=>still||c.animate([{opacity:0,transform:'translateY(26px) scale(.9)'},{opacity:1,transform:'none'}],{duration:420,delay:i*85,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
+  say('Research','found 12 products from sample suppliers.');if(await step(1,1700,'Looking for stock'))return;
+  say('Analyze','scored all 12 on demand, rating, popularity and profit.');if(await step(2,1900,'Scoring products'))return;
+  const b=top4();say('Select',`kept ${b[0].n}, ${b[1].n}, ${b[2].n} and ${b[3].n}.`);if(await step(3,1800,'Choosing four'))return;
+  say('Price',`set ${b[0].n} at $${price(b[0]).toFixed(2)}. ${HOW[how][0]}`);if(await step(4,1500,'Setting prices'))return;
+  st=5;paint();$('#state').textContent='Filling the shelf';for(let i=0;i<4;i++){shelve(top4()[i],i,true);await wait(330);if(me!==run)return}
+  await wait(500);if(me!==run)return;say('Publish','put 4 products on the shelf. Open for orders.');st=6;$('#state').textContent='Open. Sample orders are coming in.';paint();$('#board').className='board s5';
+  let n=0;sell();timer=setInterval(()=>{if(++n>16)return clearInterval(timer);sell()},1500);
+}
+$('#run').onclick=go;
+const redo=()=>{const was=st;paint();if(was>=5){$('#board').className='board s5';top4().forEach((p,i)=>shelve(p,i))}};
+w.forEach((_,i)=>$('#w'+i).oninput=e=>{w[i]=+e.target.value;if(!st)st=2;redo()});
+[...$('#how').children].forEach((b,i)=>b.onclick=()=>{how=i;[...$('#how').children].forEach((o,j)=>o.setAttribute('aria-pressed',i===j));redo()});
+paint();$('#board').className='board s2';st=2;paint();$$('#line li').forEach(l=>l.className='');
+}
+</script>
+<script>
+// Shown inside the project page: ask that page to show its details, since the frame can't move it.
+if(window.name==='sample') document.querySelector('a[href="../projects/dropagent.html"]').addEventListener('click',e=>{e.preventDefault();parent.postMessage('about-project','*')});
+</script>
+</body>
+</html>

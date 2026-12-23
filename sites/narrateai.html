@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NarrateAI, numbers that tell their story</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<meta name="description" content="Sample site for NarrateAI: pick a set of numbers or paste your own, and read the story inside it.">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,300..400&family=Instrument+Sans:wght@500;600&display=swap">
+<style>
+@view-transition{navigation:auto}
+:root{--pink:#ff9ad0;--dim:#8f8a92;--line:#2c2830;--ease:cubic-bezier(.2,.8,.2,1);--pad:clamp(18px,3.4vw,56px)}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:#000;color-scheme:dark;-webkit-text-size-adjust:100%}
+body{font:500 1rem/1.45 "Instrument Sans",system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+button,textarea{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;touch-action:manipulation;transition:color .2s,background .2s,transform .12s ease-out}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+header{display:flex;align-items:center;gap:10px 26px;flex-wrap:wrap;padding:max(18px,env(safe-area-inset-top)) var(--pad) 10px}
+.logo{font:italic 400 1.75rem/1 Newsreader,serif;letter-spacing:-.03em;margin-right:auto}
+.set{display:flex;gap:2px}
+.set button{min-height:44px;padding:0 13px;color:var(--dim)}
+.set [aria-pressed=true]{color:#fff;text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:3px;text-underline-offset:9px}
+.present{min-height:46px;padding:0 22px;border-radius:23px;background:var(--pink);color:#000;font-weight:600}
+main{flex:1;display:flex;flex-direction:column;padding:clamp(10px,2.4vh,30px) 0 0}
+.story{padding:0 var(--pad);font:italic 300 clamp(1.75rem,3.35vw,3.25rem)/1.16 Newsreader,serif;letter-spacing:-.03em;max-width:27em;min-height:7.1em;text-wrap:pretty}
+.story span{color:var(--dim);cursor:pointer;transition:color .35s;border-radius:4px}
+.story span.on{color:#fff}
+.story span:hover{color:#d9d3dc}
+.story span.on b{color:var(--pink)}
+.story b{font-weight:300;transition:color .35s}
+.story i{display:inline-block;width:.07em;height:.82em;background:var(--pink);vertical-align:-.08em;margin-left:.06em}
+#plot{contain:size;width:100%;flex:1;min-height:300px;display:block;cursor:crosshair;touch-action:pan-y}
+.tune{display:flex;flex-wrap:wrap;gap:8px 36px;align-items:center;padding:12px var(--pad) 16px;border-top:1px solid var(--line)}
+.tune>div{display:flex;align-items:center;gap:2px}
+.tune>div>span{color:var(--dim);margin-right:8px}
+.own{margin-left:auto;min-height:44px;color:#fff;text-decoration:underline;text-underline-offset:5px}
+.paste{display:none;padding:18px var(--pad) 24px;gap:14px 24px;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--line);background:#0e0b10}
+.paste.open{display:grid}
+.paste label{grid-column:1/-1}
+.paste textarea{width:100%;height:132px;padding:14px 16px;border-radius:14px;border:1px solid #4b444f;background:#000;resize:vertical;font-size:1rem;line-height:1.5}
+.paste button{align-self:end;min-height:48px;padding:0 22px;border-radius:24px;background:#fff;color:#000;font-weight:600}
+.paste p{grid-column:1/-1;color:var(--pink);min-height:1.45em}
+footer{padding:6px var(--pad) 28px;color:var(--dim);font-size:.9375rem;display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between}
+footer a{color:#fff;font-weight:600}
+.show{overflow:hidden}
+.show header>*:not(.logo):not(.present),.show .tune,.show .paste,.show footer{display:none}
+.show main{position:fixed;inset:0;z-index:5;background:#000;padding-top:9vh}
+.show header{position:fixed;z-index:6;inset:0 0 auto}
+.show .story{font-size:clamp(2.25rem,6.2vw,6.25rem);line-height:1.04;min-height:44vh;display:grid;align-content:center;max-width:none;letter-spacing:-.045em}
+.show .story span{display:none;cursor:default;max-width:15em}
+.show .story span.on{display:block;animation:in .7s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(.35em)}}
+@media (max-width:899px){.set{order:3;width:100%;overflow-x:auto;scrollbar-width:none;margin-inline:-13px}.set button{white-space:nowrap}.own{margin-left:0}}
+@media (max-width:599px){.story{min-height:11.8em}.tune{gap:2px 20px}.tune>div>span{display:none}.tune>div{margin-left:-13px}#plot{min-height:260px}.paste{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="logo">NarrateAI</div><div class="set" id="sets" role="group" aria-label="Numbers to read"></div><button class="present" id="present">Present it</button></header>
+<main><p class="story" id="story" aria-live="polite"></p><canvas id="plot" role="img" aria-label="Chart of the numbers in the story"></canvas></main>
+<div class="tune"><div class="set" id="tone" role="group" aria-label="Tone"><span>Tone</span><button aria-pressed="true">Warm</button><button aria-pressed="false">Boardroom</button><button aria-pressed="false">Playful</button></div><div class="set" id="len" role="group" aria-label="Length"><span>Length</span><button aria-pressed="false">Short</button><button aria-pressed="true">Full</button></div><button class="own" id="own" aria-expanded="false">Use my own numbers</button></div>
+<form class="paste" id="paste"><label for="csv">One row per line, a name and a number, like: Monday, 42</label><textarea id="csv" spellcheck="false">Monday, 42
+Tuesday, 38
+Wednesday, 51
+Thursday, 77
+Friday, 64</textarea><button>Tell the story</button><p id="err" role="alert"></p></form>
+<footer><span>Sample numbers. The words are written by rules in your browser, so nothing you paste leaves it.</span><a href="../projects/narrateai.html">About this project</a></footer>
+<script>
+{
+const $=s=>document.querySelector(s),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const D=[
+ {n:'A corner café',one:'cup',u:'cups',when:'on',l:'Mon Tue Wed Thu Fri Sat Sun Mon Tue Wed Thu Fri Sat Sun'.split(' '),long:'the first Monday,the first Tuesday,the first Wednesday,the first Thursday,the first Friday,the first Saturday,the first Sunday,the second Monday,the second Tuesday,the second Wednesday,the second Thursday,the second Friday,the second Saturday,the second Sunday'.split(','),v:[118,124,96,131,162,214,188,126,129,143,151,197,268,232]},
+ {n:'A new app',one:'sign-up',u:'sign-ups',when:'in',l:'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),long:'January February March April May June July August September October November December'.split(' '),v:[210,265,340,322,415,610,588,540,725,980,1190,1130]},
+ {n:'A solar roof',one:'unit',u:'units of power',when:'in',l:'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),long:'January February March April May June July August September October November December'.split(' '),v:[142,198,331,428,512,548,536,470,362,241,151,118]}];
+let cur=D[0],tone=0,len=1,S=[],at=0,shown=0,timer,from=null,mark=0,typing;
+const f=n=>(Math.round(n*10)/10).toLocaleString('en-US'),b=t=>`<b>${t}</b>`,cap=s=>s[0].toUpperCase()+s.slice(1);
+/* Read the numbers first, then choose words */
+function read(d){
+  const v=d.v,n=v.length,hi=v.indexOf(Math.max(...v)),lo=v.indexOf(Math.min(...v)),sum=v.reduce((a,c)=>a+c,0),avg=sum/n;
+  let j=1;for(let i=1;i<n;i++)if(Math.abs(v[i]-v[i-1])>Math.abs(v[j]-v[j-1]))j=i;
+  const h=Math.floor(n/2),A=v.slice(0,h).reduce((a,c)=>a+c,0)/h,B=v.slice(n-h).reduce((a,c)=>a+c,0)/h;
+  return{n,hi,lo,sum,avg,j,jump:v[j]-v[j-1],half:A?(B-A)/A*100:0,h,above:v.map((x,i)=>x>avg?i:-1).filter(i=>i>=0)};
+}
+function tell(d){
+  const r=read(d),v=d.v,N=i=>d.long[i],w=d.when?d.when+' ':'at ',u=d.u?' '+d.u:'',up=r.half>=0,p=f(Math.abs(Math.round(r.half))),all=[...v.keys()],last=all.slice(r.n-r.h),flat=Math.abs(r.half)<4,pair=[r.j-1,r.j],dir=r.jump>=0;
+  const arch=r.hi>0&&r.hi<r.n-1&&r.hi>r.n*.25&&r.hi<r.n*.75&&v[0]<r.avg&&v[r.n-1]<r.avg;
+  const T=[
+   [ // warm
+    arch?[`It rises, it glows, and it lets go again.`,all]:flat?[`Quiet on the surface, with a few good moments inside.`,all]:[`The second half ran ${b(p+'%')} ${up?'stronger':'lighter'} than the first.`,last],
+    [`The best of it came ${w}${N(r.hi)}, with ${b(f(v[r.hi])+u)}.`,[r.hi]],
+    [`The biggest turn was ${w}${N(r.j)}, ${dir?'up':'down'} ${b(f(Math.abs(r.jump)))} from the one before.`,pair],
+    [`${cap(N(r.lo))} was the low point, at ${b(f(v[r.lo]))}.`,[r.lo]],
+    [`${b(r.above.length+' of '+r.n)} finished above the average of ${f(Math.round(r.avg))}, and those are the ones worth learning from.`,r.above]],
+   [ // boardroom
+    arch?[`A clear peak in the middle, with both ends below average.`,all]:flat?[`Performance held steady across the period.`,all]:[`Second-half average ${up?'up':'down'} ${b(p+'%')} on the first half.`,last],
+    [`Peak: ${b(f(v[r.hi])+u)}, ${w}${N(r.hi)}.`,[r.hi]],
+    [`Largest single move: ${b((dir?'+':'−')+f(Math.abs(r.jump)))}, ${w}${N(r.j)}. Find out what caused it.`,pair],
+    [`Low: ${b(f(v[r.lo]))}, ${w}${N(r.lo)}.`,[r.lo]],
+    [`Total ${b(f(r.sum)+u)}. ${r.above.length} of ${r.n} beat the average of ${f(Math.round(r.avg))}.`,r.above]],
+   [ // playful
+    arch?[`Up like a balloon, down like a cat off a shelf.`,all]:flat?[`Nothing exploded. That counts as news.`,all]:[up?`Somebody found the gas pedal: ${b(p+'%')} better in the second half.`:`The second half took a nap: ${b(p+'%')} down.`,last],
+    [`Take a bow, ${N(r.hi).replace(/^the /,'')}. ${b(f(v[r.hi])+u)}!`,[r.hi]],
+    [`Then came the plot twist ${w}${N(r.j)}: ${dir?'up':'down'} ${b(f(Math.abs(r.jump)))}, just like that.`,pair],
+    [`We do not talk about ${N(r.lo).replace(/^the /,'')}. (${b(f(v[r.lo]))}.)`,[r.lo]],
+    [`Still, ${b(r.above.length+' of '+r.n)} beat the average. Not bad at all.`,r.above]]][tone];
+  const pick=len?[0,1,2,3,4]:[0,1,2];return pick.map(i=>T[i]);
+}
+/* The page writes itself, one sentence at a time, and the chart follows */
+function write(fast){
+  clearTimeout(timer);clearInterval(typing);S=tell(cur);at=0;shown=0;const st=$('#story');st.innerHTML=S.map((s,i)=>`<span data-i="${i}" tabindex="0" role="button"></span> `).join('');
+  if(fast||still){S.forEach((s,i)=>st.children[i].innerHTML=s[0]);shown=S.length;focus(0);return}
+  next();
+}
+function next(){
+  if(shown>=S.length){timer=setTimeout(()=>focus(0),1600);return}
+  const el=$('#story').children[shown],h=S[shown][0],plain=h.replace(/<[^>]+>/g,'');focus(shown);let c=0;clearInterval(typing);
+  typing=setInterval(()=>{c+=2;if(c>=plain.length){clearInterval(typing);el.innerHTML=h;shown++;timer=setTimeout(next,650);return}
+    let out='',k=0,i=0;while(k<c&&i<h.length){if(h[i]==='<'){const e=h.indexOf('>',i);out+=h.slice(i,e+1);i=e+1}else{out+=h[i++];k++}}el.innerHTML=out+(out.lastIndexOf('<b>')>out.lastIndexOf('</b>')?'</b>':'')+'<i></i>'},26);
+}
+function focus(i){at=i;[...$('#story').children].forEach((s,j)=>s.classList.toggle('on',i===j));mark=0;kick()}
+$('#story').onclick=e=>{const s=e.target.closest('span');if(s&&shown>=S.length)focus(+s.dataset.i)};
+$('#story').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.i&&shown>=S.length){e.preventDefault();focus(+e.target.dataset.i)}};
+$('#story').onpointerover=e=>{const s=e.target.closest('span');if(s&&e.pointerType==='mouse'&&shown>=S.length&&!document.body.classList.contains('show')&&+s.dataset.i!==at)focus(+s.dataset.i)};
+/* Chart */
+let vals=null,hover=-1,raf=0;
+function kick(){if(!raf)raf=requestAnimationFrame(draw)}
+function draw(){
+  raf=0;const cv=$('#plot'),d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;if(cv.width!==(w*d|0)||cv.height!==(h*d|0)){cv.width=w*d;cv.height=h*d}
+  const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);const v=cur.v,n=v.length;
+  if(!vals||vals.length!==n)vals=v.map(()=>0);let busy=false;vals=vals.map((a,i)=>{const t=a+(v[i]-a)*(still?1:.13);if(Math.abs(v[i]-t)>Math.max(...v)*.001)busy=true;return t});
+  mark=Math.min(1,mark+(still?1:.055));if(mark<1)busy=true;const e=1-Math.pow(1-mark,3);
+  const pad=Math.max(26,Math.min(w*.045,70)),m=Math.max(...v)*1.02,top=54,bot=h-40,X=i=>pad+i*(w-pad*2)/(n-1),Y=q=>bot-Math.max(0,q)/m*(bot-top),hl=S[at]?S[at][1]:[];
+  const path=()=>{x.beginPath();x.moveTo(X(0),Y(vals[0]));for(let i=1;i<n;i++){const c=(X(i)-X(i-1))*.42;x.bezierCurveTo(X(i-1)+c,Y(vals[i-1]),X(i)-c,Y(vals[i]),X(i),Y(vals[i]))}};
+  const run=hl.length>1&&hl.at(-1)-hl[0]===hl.length-1;
+  if(run){x.save();x.beginPath();x.rect(X(hl[0]),0,(X(hl.at(-1))-X(hl[0]))*e,h);x.clip();path();x.lineTo(X(n-1),bot);x.lineTo(X(0),bot);x.closePath();const g=x.createLinearGradient(0,top,0,bot);g.addColorStop(0,'rgba(255,154,208,.5)');g.addColorStop(1,'rgba(255,154,208,0)');x.fillStyle=g;x.fill();x.restore()}
+  path();x.strokeStyle='#5d5761';x.lineWidth=3;x.stroke();
+  if(run){x.save();x.beginPath();x.rect(X(hl[0])-2,0,(X(hl.at(-1))-X(hl[0]))*e+4,h);x.clip();path();x.strokeStyle='#ff9ad0';x.lineWidth=5;x.stroke();x.restore()}
+  x.textAlign='center';x.font='500 15px "Instrument Sans",system-ui';const every=Math.ceil(n*46/(w-pad*2));
+  for(let i=0;i<n;i++){const on=hl.includes(i)&&hl.length<n;x.fillStyle=on?'#fff':'#8f8a92';if(i%every===0||on&&hl.length<3)x.fillText(cur.l[i],X(i),h-12);
+    if(on&&(!run||hl.length<3)){x.strokeStyle='rgba(255,154,208,.5)';x.lineWidth=2;x.beginPath();x.moveTo(X(i),Y(vals[i]));x.lineTo(X(i),Y(vals[i])+(bot-Y(vals[i]))*e);x.stroke();x.fillStyle='#ff9ad0';x.beginPath();x.arc(X(i),Y(vals[i]),10*e,0,7);x.fill();
+      if(hl.length<3){x.font=`italic 400 ${w<600?30:42}px Newsreader,serif`;x.fillStyle='#fff';x.globalAlpha=e;const two=hl.length===2&&i===hl[0]&&(w-pad*2)/(n-1)<90;x.textAlign=two?'right':'center';x.fillText(f(v[i]),two?X(i)-15:Math.max(pad+16,Math.min(w-pad-16,X(i))),Y(vals[i])-(two?2:20));x.textAlign='center';x.globalAlpha=1;x.font='500 15px "Instrument Sans",system-ui'}}
+    else if(!on){x.fillStyle='#5d5761';x.beginPath();x.arc(X(i),Y(vals[i]),4,0,7);x.fill()}}
+  if(hover>=0&&hover<n){x.fillStyle='#fff';x.beginPath();x.arc(X(hover),Y(vals[hover]),7,0,7);x.fill();if(!(hl.length<3&&hl.includes(hover))){x.font='600 16px "Instrument Sans",system-ui';x.fillText(f(v[hover]),X(hover),Y(vals[hover])-17)}}
+  if(busy)kick();
+}
+$('#plot').onpointermove=e=>{const b=e.currentTarget.getBoundingClientRect(),w=b.width,p=Math.max(26,Math.min(w*.045,70));hover=Math.max(0,Math.min(cur.v.length-1,Math.round((e.clientX-b.left-p)/(w-p*2)*(cur.v.length-1))));kick()};
+$('#plot').onpointerleave=()=>{hover=-1;kick()};
+new ResizeObserver(kick).observe($('#plot'));document.fonts?.ready.then(kick);
+/* Controls */
+const press=(g,i)=>[...g.querySelectorAll('button')].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+$('#sets').innerHTML=D.map(d=>`<button>${d.n}</button>`).join('');press($('#sets'),0);
+[...$('#sets').children].forEach((b,i)=>b.onclick=()=>{cur=D[i];press($('#sets'),i);write()});
+[...$('#tone').querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>{tone=i;press($('#tone'),i);write()});
+[...$('#len').querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>{len=i;press($('#len'),i);write()});
+$('#own').onclick=()=>{const o=$('#paste').classList.toggle('open');$('#own').setAttribute('aria-expanded',o);if(o){$('#csv').focus();$('#paste').scrollIntoView({behavior:still?'auto':'smooth',block:'end'})}};
+$('#paste').onsubmit=e=>{e.preventDefault();const rows=$('#csv').value.trim().split(/\n+/).map(r=>{const m=r.match(/^(.*?)[,;\t]\s*(-?[\d.,\s]+)\s*$/);return m&&[m[1].trim(),parseFloat(m[2].replace(/[,\s]/g,''))]}).filter(r=>r&&r[0]&&isFinite(r[1])).slice(0,40);
+  if(rows.length<4){$('#err').textContent=`Found ${rows.length} usable ${rows.length===1?'row':'rows'}. Add at least 4, each with a name, a comma and a number.`;return}
+  if(rows.some(r=>r[1]<0)||rows.every(r=>r[1]===0)){$('#err').textContent='Use numbers from zero up, with at least one above zero.';return}
+  $('#err').textContent='';cur={u:'',when:'',l:rows.map(r=>r[0].slice(0,9)),long:rows.map(r=>r[0].replace(/[<>&]/g,'')),v:rows.map(r=>r[1])};press($('#sets'),-1);scrollTo({top:0,behavior:still?'auto':'smooth'});write()};
+let pt;function show(on){document.body.classList.toggle('show',on);$('#present').textContent=on?'Close':'Present it';clearTimeout(pt);clearTimeout(timer);clearInterval(typing);if(on){[...$('#story').children].forEach((s,i)=>s.innerHTML=S[i][0]);shown=S.length;focus(0);const go=()=>pt=setTimeout(()=>{if(at+1<S.length){focus(at+1);go()}else show(false)},3600);go()}else focus(at);kick()}
+$('#present').onclick=()=>show(!document.body.classList.contains('show'));
+addEventListener('keydown',e=>{if(!document.body.classList.contains('show'))return;if(e.key==='Escape')show(false);if(e.key==='ArrowRight'&&at+1<S.length)focus(at+1);if(e.key==='ArrowLeft'&&at)focus(at-1)});
+write();
+}
+</script>
+<script>
+// Shown inside the project page: ask that page to show its details, since the frame can't move it.
+if(window.name==='sample') document.querySelector('a[href="../projects/narrateai.html"]').addEventListener('click',e=>{e.preventDefault();parent.postMessage('about-project','*')});
+</script>
+</body>
+</html>
