@@ -85,7 +85,7 @@ class Stage{
   }
   /* Where things stand. place() gets the size of the canvas and gives back the middle and width of the box. */
   resize(place){
-    if(place) this.place=place; const w=this.cv.clientWidth,h=this.cv.clientHeight; if(!w||!h||!this.gl) return;
+    if(place) this.place=place; const w=this.cv.clientWidth,h=this.cv.clientHeight; if(!w||!h||!this.gl||!this.place) return;
     const D=this.D=Math.min(devicePixelRatio||1,2); this.W=w; this.H=h;
     if(this.cv.width!==Math.round(w*D)||this.cv.height!==Math.round(h*D)){this.cv.width=Math.round(w*D);this.cv.height=Math.round(h*D)}
     this.box=this.place(w,h); this.wake();
