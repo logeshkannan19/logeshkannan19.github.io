@@ -4,7 +4,7 @@ import {own,data,$,$$,el,esc,icon,keep,tell,on} from './core.js';
 import {apps,repos,uses} from './apps.js';
 import {sound} from './sound.js';
 const P=data.projects;
-export const stops=[['home','Command centre','The desk in the middle'],['overview','Overview','The whole laboratory from above'],['bays','Armor gallery','Six suits, one for each project'],['projects','Project hologram','The scanned car beside the desk'],['lab','Workshop floor','The motorcycles'],['bench','Research laboratory','The engineering bench'],['garage','Garage','The two cars'],['vault','Document vault','The round door at the back']];
+export const stops=[['home','Command centre','The desk in the middle'],['overview','Overview','The whole laboratory from above'],['bays','Armor gallery','Six suits, one for each project'],['projects','Project hologram','The scanned car beside the desk'],['lab','Workshop floor','The motorcycles'],['bench','Research laboratory','The engineering bench'],['garage','Garage','The car collection'],['vault','Document vault','The round door at the back']];
 let list,fuse;
 export function index(){if(list)return list;const a=(kind,title,text,app,arg,more='')=>({kind,title,text,app,arg,more});
   list=[...Object.values(apps).map(q=>a('Apps',q.name,q.hint,q.id,null,q.file)),...P.map(p=>a('Projects',p.name,p.line,'projects',p.id,[p.idea,p.problem,p.answer,p.inside,...p.details.flat(),...p.looks.flat(),...p.layers.flatMap(l=>l.facts.flat())].join(' '))),
