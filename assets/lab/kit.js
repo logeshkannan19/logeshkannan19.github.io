@@ -50,6 +50,21 @@ export const glow=paint(128,128,(x)=>{const g=x.createRadialGradient(64,64,0,64,
 /* The fan of light a lamp throws up a wall */
 export const fan=paint(128,256,(x,w,h)=>{const d=x.createImageData(w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u=(i/w-.5)*2,v=1-j/h,s=.13+v*.62,e=Math.exp(-Math.pow(Math.abs(u)/s,2.4)*1.6),f=Math.pow(1-v,1.7)*e*(v<.03?v/.03:1),k=(j*w+i)*4;d.data[k]=d.data[k+1]=d.data[k+2]=255;d.data[k+3]=255*clamp(f)}x.putImageData(d,0,0)});
 
+/* Nothing in a workshop is spotless. One sheet holds what use leaves behind: red = smudges and wiping, green = fine scratches, blue = specks of dust. It is laid over a part from three sides, in the part's own measure, so moving arms carry it along */
+const used=paint(512,512,(x,w,h)=>{x.fillStyle='rgb(128,0,0)';x.fillRect(0,0,w,h);const all=(X,Y,R,f)=>{for(const i of [-w,0,w])for(const j of [-h,0,h])if(X+i>-R&&X+i<w+R&&Y+j>-R&&Y+j<h+R)f(X+i,Y+j)};
+  for(let i=0;i<260;i++){const r=14+rand()*rand()*120,v=rand()>.5,a=.05+rand()*.13;all(rand()*w,rand()*h,r,(p,q)=>{const g=x.createRadialGradient(p,q,0,p,q,r);g.addColorStop(0,v?`rgba(255,0,0,${a})`:`rgba(0,0,0,${a})`);g.addColorStop(1,v?'rgba(255,0,0,0)':'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(p-r,q-r,r*2,r*2)})}
+  x.globalCompositeOperation='lighter';for(let i=0;i<150;i++){const r=20+rand()*46,t=rand()*7,l=.4+rand()*1.1;x.strokeStyle=`rgba(${18+rand()*22|0},0,0,1)`;x.lineWidth=3+rand()*9;all(rand()*w,rand()*h,r+12,(p,q)=>{x.beginPath();x.arc(p,q,r,t,t+l);x.stroke()})}
+  for(let i=0;i<900;i++){const L=10+rand()*rand()*130,t=rand()*7,k=(rand()-.5)*.5;x.strokeStyle=`rgba(0,${30+rand()*170|0},0,1)`;x.lineWidth=.35+rand()*.6;all(rand()*w,rand()*h,L,(p,q)=>{x.beginPath();x.moveTo(p,q);x.quadraticCurveTo(p+Math.cos(t+k)*L/2,q+Math.sin(t+k)*L/2,p+Math.cos(t)*L,q+Math.sin(t)*L);x.stroke()})}
+  for(let i=0;i<9000;i++){x.fillStyle=`rgba(0,0,${40+rand()*200|0},1)`;const r=.4+rand()*rand()*1.5;x.fillRect(rand()*w,rand()*h,r,r)}},{repeat:[1,1],srgb:false});
+function worn(s){s.uniforms.wT={value:used};s.uniforms.wK={value:new THREE.Vector4(...this.userData.wear)};
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 wP,wN;').replace('#include <begin_vertex>','#include <begin_vertex>\nwP=position;wN=normal;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 wP,wN;uniform sampler2D wT;uniform vec4 wK;vec3 wA,wB;float wD;').replace('#include <color_fragment>',`#include <color_fragment>
+{vec3 n=normalize(wN),w=pow(abs(n),vec3(6.));w/=w.x+w.y+w.z;vec3 p=wP;wA=texture2D(wT,p.zy*.83).rgb*w.x+texture2D(wT,p.xz*.83+.31).rgb*w.y+texture2D(wT,p.xy*.83+.67).rgb*w.z;wB=texture2D(wT,p.yz*3.1+.2).rgb*w.x+texture2D(wT,p.zx*3.1+.5).rgb*w.y+texture2D(wT,p.yx*3.1+.8).rgb*w.z;
+float c=wA.r*.65+wB.r*.35;wD=clamp(smoothstep(.45,1.,n.y)*(.30+.9*c)*(.6+wB.b*1.4),0.,1.)*wK.z;diffuseColor.rgb*=1.+(c-.5)*2.*wK.w;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.16,.145),wD*.55);}`)
+  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(wA.r*.6+wB.r*.4-.5)*2.*wK.x+(wA.g*.5+wB.g)*wK.y+wD*.32,.05,1.);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=1.-wD*.6;')}
+/* how much of it: smudges, scratches, dust, change of tone */
+export const wear=(m,...k)=>{m.userData.wear=k;m.onBeforeCompile=worn;return m};
+
 const load=new THREE.TextureLoader(), tex=(f,srgb)=>{const t=load.load(new URL('../textures/'+f+'.jpg',import.meta.url).href);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
 const std=o=>new THREE.MeshStandardMaterial(o), phy=o=>new THREE.MeshPhysicalMaterial(o), led=(r,g,b)=>new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b)});
 const wall={map:tex('concrete_wall_Diffuse',1),normalMap:tex('concrete_wall_nor_gl'),roughnessMap:tex('concrete_wall_Rough')};
@@ -59,10 +74,11 @@ export const M={
   steel:std({color:0xb4b9bc,metalness:1,roughness:1,roughnessMap:brushed(512,512,72,128)}), steelDark:std({color:0x4a4f53,metalness:1,roughness:.42}),
   iron:std({color:0x17191b,metalness:.75,roughness:.48}), black:std({color:0x08090a,metalness:.2,roughness:.55}), gloss:std({color:0x050607,metalness:.1,roughness:.12}),
   chrome:std({color:0xe3e6e8,metalness:1,roughness:.09}), rubber:std({color:0x0b0b0c,roughness:.82}), leather:phy({color:0x0d0d0e,roughness:.46,clearcoat:.25,clearcoatRoughness:.5,sheen:.4,sheenRoughness:.6,sheenColor:new THREE.Color(0x333333)}),
-  red:std({color:0x6d0d0b,metalness:.35,roughness:.38}), yellow:std({color:0xa8791a,metalness:.2,roughness:.5}), paper:std({color:0xd9d4c6,roughness:.95}), copper:std({color:0xb0683c,metalness:1,roughness:.3}),
+  red:std({color:0x6d0d0b,metalness:.35,roughness:.38}), yellow:std({color:0xa8791a,metalness:.2,roughness:.5}), paper:std({color:0x8d8980,roughness:.95}), copper:std({color:0xb0683c,metalness:1,roughness:.3}),
   glass:phy({color:0xbfe6ee,roughness:.03,metalness:0,transparent:true,opacity:.1,envMapIntensity:1.6,side:THREE.DoubleSide,depthWrite:false}),
   white:led(2.6,2.9,3), cool:led(1.9,2.5,2.45), warm:led(2.3,1.72,.95), ceil:led(1.9,2.5,2.45), shop:led(1.9,2.5,2.45), run:led(2.6,2.9,3), spot:led(2.3,1.72,.95), cyan:led(.25,1.7,2.1), ember:led(2.4,.22,.08)
 };
+wear(M.steel,.16,.22,.30,.10);wear(M.steelDark,.20,.26,.42,.20);wear(M.iron,.22,.26,.50,.26);wear(M.black,.22,.20,.45,.24);wear(M.gloss,.10,.12,.22,.10);wear(M.chrome,.07,.10,.14,.06);wear(M.rubber,.10,.05,.50,.25);wear(M.red,.16,.24,.35,.18);wear(M.yellow,.16,.24,.35,.20);wear(M.copper,.18,.18,.25,.22);
 M.wall.userData.world=.33; M.wallDark.userData.world=.33;
 export const sprite=(tex,color,size,opacity=1)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color,blending:THREE.AdditiveBlending,transparent:true,opacity,depthWrite:false}));s.scale.set(size,size,1);return s};
 export const decal=(map,color,w,h,opacity=1)=>new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map,color,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));

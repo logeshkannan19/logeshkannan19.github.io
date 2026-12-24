@@ -20,6 +20,7 @@ vP=position;vO=objectNormal;vM=mod(aux.x,8.);vA=floor(aux.x/8.)/31.;vE=(inverse(
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 vP,vO,vE;varying float vC;flat varying float vM;varying float vA;uniform vec3 aC[8];uniform vec4 aF[8],lamp,cut;uniform highp sampler3D gN;uniform sampler2D gC;float aR,aMe,aH,aCo;vec3 aL;vec3 aFl;
 vec3 lean(vec3 n,float h){vec3 p=-vViewPosition,x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2=cross(n,x);float e=dot(x,r1);vec3 g=sign(e)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(e)*n-g);}
+float calm(vec3 p){vec3 t=p*48.-.5,i=floor(t),f=t-i;f=f*f*(3.-2.*f);return textureLod(gN,(i+f+.5)/48.,0.).r;}
 float hexa(vec2 q){vec2 a=vec2(1.,1.7320508),g=mod(q,a)-a*.5,h=mod(q-a*.5,a)-a*.5;vec2 e=dot(g,g)<dot(h,h)?g:h;e=abs(e);return .5-max(e.x,dot(e,a*.5));}`)
     .replace('#include <color_fragment>',`float cz=(vC-cut.y)*cut.z;if(cut.x>0.&&cz>0.)discard;{int i=int(vM+.5);vec4 f=aF[i];vec3 c=aC[i],p=vP;int k=int(f.z+.5);aMe=f.x;aR=f.y;aCo=f.w;aH=0.;aL=vec3(0.);aFl=vec3(0.);
       float px=length(fwidth(p));vec3 no=normalize(vO),w=abs(no);bool ax=w.x>w.y&&w.x>w.z,ay=!ax&&w.y>w.z;vec2 q=ax?p.zy:ay?p.zx:p.xy;vec3 U=ax?vec3(0,0,1):ay?vec3(0,0,1):vec3(1,0,0),Vv=ax?vec3(0,1,0):ay?vec3(1,0,0):vec3(0,1,0);
@@ -31,9 +32,14 @@ float hexa(vec2 q){vec2 a=vec2(1.,1.7320508),g=mod(q,a)-a*.5,h=mod(q-a*.5,a)-a*.
       else if(k==6){float n=texture(gN,p*3.).r;aR+=(n-.5)*.12;c*=.85+.3*n;}
       else if(k==7){aL=c*lamp.x*2.6;c=mix(vec3(.55),c,.3)*.5;aMe=0.;}
       else if(k==8){aL=c*lamp.y*vec3(2.6,1.,1.);c*=.35;aMe=0.;}
+      else if(k==9&&lamp.z>0.){/* a round bulb lamp behind ribbed glass */float d=length(vec2(p.x-lamp.z,p.y-lamp.w));aL=vec3(1.,.74,.44)*lamp.x*(.10+3.4*exp(-d*d/.0016))*step(d,.12);}
       else if(k==12){c*=.9;}
       else if(k==10){vec2 g=q/.026;float h=hexa(g),e=fwidth(h),wb=1.-smoothstep(.10-e,.10+e,h);float s=1.-smoothstep(.15,.5,e);wb=mix(.36,wb,s);c=mix(vec3(.0022),c,wb);aR=mix(.95,aR,wb);aCo*=wb;}
-      else if(k==11){vec2 g=q/.0016;float s=1.-smoothstep(.0004,.0016,px);c*=1.+s*.35*sin(g.x*6.283)*sin(g.y*6.283);aR=.94;}
+      else if(k==11){/* heavy cotton: it hangs in folds down the sides, pulls into shallow creases on top, and shows its weave from close by */
+        vec2 g=q/.0016;float s=1.-smoothstep(.0004,.0016,px),n1=calm(p*.030),n2=calm(p*.075+.4),n3=calm(p*.17+.2),hang=1.-smoothstep(.30,.86,w.y),hc=p.z+p.x,low=1.-smoothstep(.25,.95,p.y);
+        float f1=.5+.5*sin(hc*25.+n1*8.+p.y*1.1),f2=.5+.5*sin(hc*57.+n2*7.-p.y*2.),r1=1.-abs(sin(dot(p,vec3(3.1,0.,5.3))+n1*7.)),r2=1.-abs(sin(dot(p,vec3(-6.7,1.5,4.1))+n2*6.));
+        float fold=hang*(f1*f1*.020*(.22+.78*low)*(.30+n2)+f2*f2*.0045*(.2+low))+(1.-hang)*(pow(r1,7.)*.0060*smoothstep(.35,.7,n2)+pow(r2,9.)*.0038*smoothstep(.40,.7,n3));aH+=fold+s*.00012*sin(g.x*6.283)*sin(g.y*6.283);
+        c*=mix(1.,mix(.60,1.08,f1),hang*(.35+.65*low))*(.92+.14*n3)*(1.+s*.30*sin(g.x*6.283)*sin(g.y*6.283));c*=mix(1.,.76,smoothstep(.42,.12,p.y)*(.5+.5*n2));aR=.95;}
       diffuseColor.rgb=c*mix(.5,1.,vA);aR=clamp(aR,.05,1.);}`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=aR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=aMe;')
     .replace('#include <normal_fragment_maps>','if(aH!=0.)normal=lean(normal,aH);normal=normalize(normal+aFl);')
@@ -42,7 +48,7 @@ float hexa(vec2 q){vec2 a=vec2(1.,1.7320508),g=mod(q,a)-a*.5,h=mod(q-a*.5,a)-a*.
     .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=aL;
       if(cut.x>0.)totalEmissiveRadiance+=vec3(2.6,.12,.08)*smoothstep(-.016,0.,cz)+vec3(.5,.03,.02)*smoothstep(-.30,0.,cz)*.5;`)
     .replace('#include <aomap_fragment>',`{float o=clamp(vA*1.1,0.,1.);reflectedLight.indirectDiffuse*=o;float nv=saturate(dot(geometryNormal,geometryViewDir));reflectedLight.indirectSpecular*=clamp(pow(nv+o,exp2(-16.*roughnessFactor-1.))-1.+o,0.,1.)*mix(.3,1.,o);reflectedLight.directDiffuse*=mix(.25,1.,o);reflectedLight.directSpecular=min(reflectedLight.directSpecular*mix(.1,1.,o),vec3(.42));clearcoatSpecularDirect=min(clearcoatSpecularDirect*mix(.1,1.,o),vec3(.40));clearcoatSpecularIndirect*=mix(.22,1.,o);}`)};
-  m.customProgramCacheKey=()=>'vehicle3';return m}
+  m.customProgramCacheKey=()=>'vehicle4';return m}
 
 /* window glass: what it mirrors stays bright, the rest lets the cabin through */
 export function pane(tint=.45,c=0x05070a,{car,cut}={}){const m=new THREE.MeshPhysicalMaterial({color:c,metalness:0,roughness:.03,transparent:true,opacity:tint,depthWrite:false,envMapIntensity:1}),u={car:{value:car||new THREE.Matrix4()},cut:{value:cut||new THREE.Vector4(0,-9,1,0)}};m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform mat4 car;varying float vC;').replace('#include <begin_vertex>','#include <begin_vertex>\nvC=(car*modelMatrix*vec4(position,1.)).z;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 cut;varying float vC;').replace('#include <color_fragment>','if(cut.x>0.&&(vC-cut.y)*cut.z>0.)discard;');s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`{vec3 sp=reflectedLight.indirectSpecular+min(reflectedLight.directSpecular,vec3(1.));float a=clamp(max(max(sp.r,sp.g),sp.b),0.,1.);float A=opacity+(1.-opacity)*a;outgoingLight=(outgoingLight-sp)*opacity/A*1.+sp/A;diffuseColor.a=A;}

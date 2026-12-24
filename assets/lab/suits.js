@@ -1,5 +1,5 @@
 /* Six suits of armor in lit glass bays, one for each project. Every suit is an original design, sculpted for this site: half a body is stored and the other half mirrored. */
-import {THREE,V,D,M,Batch,decal,glow,paint,rand} from './kit.js';
+import {THREE,V,D,M,Batch,decal,glow,paint,rand,clamp} from './kit.js';
 import {mark} from '../os/core.js';
 /* Surroundings for the cars: long soft lamps in a dark hall */
 export const strips=(r,gain=1,size=512)=>{const s=new THREE.Scene(),add=(c,w,h,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(...c).multiplyScalar(gain),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
@@ -10,12 +10,12 @@ export const strips=(r,gain=1,size=512)=>{const s=new THREE.Scene(),add=(c,w,h,x
    f = [metal, roughness, worn edges, dirt], x = [cast surface, scratches, rust] */
 const C=(r,g,b)=>new THREE.Color(r,g,b),SOFT=C(.020,.021,.023),STEEL=C(.42,.43,.44),GLASS=C(.008,.011,.013),RUB=C(.016,.016,.017);
 export const FINISH={
-  narrateai:{c:[C(.150,.140,.130),C(.300,.190,.095),C(.038,.029,.022),C(.33,.32,.31),,GLASS,C(.40,.29,.16),RUB],a:[1,.50,1,1],b:[1,.42,.8,1],x:[1,1,.55]},
-  dropagent:{c:[C(.300,.245,.165),C(.115,.115,.115),SOFT,C(.36,.36,.35),,GLASS,STEEL,RUB],a:[0,.56,.75,1],b:[.9,.46,1,1],x:[.35,1,.18]},
-  retainiq:{c:[C(.016,.036,.070),C(.46,.47,.48),SOFT,STEEL,,GLASS,C(.52,.40,.24),RUB],a:[.35,.36,.6,.8],b:[1,.33,.6,.9],x:[.12,.8,0]},
+  narrateai:{c:[C(.300,.288,.272),C(.135,.116,.098),C(.034,.026,.019),C(.30,.29,.28),,GLASS,C(.33,.32,.31),RUB],a:[1,.40,1,1.35],b:[1,.47,1,1.4],x:[.42,1,.95]},
+  dropagent:{c:[C(.235,.180,.108),C(.125,.125,.128),SOFT,C(.36,.36,.35),,GLASS,STEEL,RUB],a:[.55,.40,.85,1],b:[1,.34,1,1],x:[.2,1,.18]},
+  retainiq:{c:[C(.030,.078,.170),C(.50,.51,.52),SOFT,STEEL,,GLASS,C(.52,.40,.24),RUB],a:[.92,.27,.6,.8],b:[1,.24,.6,.9],x:[.12,.8,0]},
   personax:{c:[C(.47,.48,.50),C(.105,.110,.120),SOFT,STEEL,,GLASS,STEEL,RUB],a:[1,.21,.6,.6],b:[1,.31,.9,.7],x:[0,.55,0]},
-  sovereign:{c:[C(.120,.124,.132),C(.36,.245,.130),SOFT,STEEL,,GLASS,C(.52,.36,.19),RUB],a:[1,.36,.9,.8],b:[1,.32,.6,.9],x:[.15,.7,0]},
-  veloxa:{c:[C(.52,.525,.53),C(.075,.080,.088),SOFT,STEEL,,GLASS,STEEL,RUB],a:[.55,.36,.55,.7],b:[1,.36,.9,.7],x:[0,.6,0]}};
+  sovereign:{c:[C(.120,.124,.132),C(.36,.245,.130),SOFT,STEEL,,GLASS,C(.52,.36,.19),RUB],a:[1,.27,.9,.8],b:[1,.25,.6,.9],x:[.12,.7,0]},
+  veloxa:{c:[C(.52,.525,.53),C(.075,.080,.088),SOFT,STEEL,,GLASS,STEEL,RUB],a:[1,.27,.6,.7],b:[1,.30,.9,.7],x:[0,.6,0]}};
 
 /* speckle in space (for wear, dirt and cast iron) and a sheet of fine scratches */
 function grain(){const n=48,d=new Uint8Array(n*n*n*4);for(let i=0;i<d.length;i++)d[i]=rand()*256;const t=new THREE.Data3DTexture(d,n,n,n);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.generateMipmaps=true;t.unpackAlignment=1;t.needsUpdate=true;return t}
@@ -24,11 +24,11 @@ function scuffs(){return paint(1024,1024,(x,w,h)=>{x.fillStyle='#000';x.fillRect
 
 export function plate(fin,seed,shared){
   const m=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:1,roughness:.5,envMapIntensity:1}),base=[[0,.80,0,.5],[1,.34,.5,1],[0,.5,0,0],[0,.07,0,.25],[1,.30,.2,.9],[0,.68,0,.8]];for(const k in fin.f||{})base[k-2]=fin.f[k];if(fin.coat){m.clearcoat=fin.coat;m.clearcoatRoughness=.025}
-  const u=m.userData.u={aC:{value:fin.c.map(c=>c||new THREE.Color(0,0,0))},aF:{value:[fin.a,fin.b,...base].map(q=>new THREE.Vector4(...q))},aX:{value:V(...fin.x)},aS:{value:seed},aOn:{value:1},aFl:{value:fin.flake||0},gN:{value:shared.grain},gS:{value:shared.scuffs}};fin.c[4]||(u.aC.value[4]=new THREE.Color(0,0,0));
+  const u=m.userData.u={aC:{value:fin.c.map(c=>c||new THREE.Color(0,0,0))},aF:{value:[fin.a,fin.b,...base].map(q=>new THREE.Vector4(...q))},aX:{value:V(...fin.x)},aS:{value:seed},aOn:{value:1},aP:{value:0},aG:{value:[0,1].map(()=>new THREE.Vector4(0,-9,0,0))},aFl:{value:fin.flake||0},gN:{value:shared.grain},gS:{value:shared.scuffs}};fin.c[4]||(u.aC.value[4]=new THREE.Color(0,0,0));
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aux;varying vec3 vP,vO;varying vec2 vA;flat varying float vM;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vO=objectNormal;vM=mod(aux.x,8.);vA=vec2(floor(aux.x/8.)/31.,aux.y/63.);if(determinant(mat3(modelMatrix))<0.)vP.z+=7.31;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vP,vO;varying vec2 vA;flat varying float vM;uniform vec3 aC[8],aX;uniform vec4 aF[8];uniform float aS,aOn,aFl;uniform highp sampler3D gN;uniform sampler2D gS;float aR,aMe,aH,aO,aL,aCo;
+varying vec3 vP,vO;varying vec2 vA;flat varying float vM;uniform vec3 aC[8],aX;uniform vec4 aF[8];uniform float aS,aOn,aP,aFl;uniform vec4 aG[2];uniform highp sampler3D gN;uniform sampler2D gS;float aR,aMe,aH,aO,aL,aCo;
 vec3 lean(vec3 n,float h,float k){vec3 p=-vViewPosition,x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2=cross(n,x);float e=dot(x,r1);vec3 g=sign(e)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(e)*n-k*g);}`)
     .replace('#include <color_fragment>',`{int k=int(vM+.5);vec4 F=aF[k];vec3 col=aC[k],p=vP+aS;float plateLike=k<2||k==3||k==6?1.:0.;
       vec4 n1=texture(gN,p*.62),n2=texture(gN,p*2.3),n3=texture(gN,p*7.1);float big=n1.r*.6+n2.g*.4,mid=n2.r*.55+n3.g*.45,fine=n3.r;
@@ -55,13 +55,15 @@ vec3 lean(vec3 n,float h,float k){vec3 p=-vViewPosition,x=dFdx(p),y=dFdy(p),r1=c
     .replace('#include <normal_fragment_maps>','normal=lean(normal,aH*.00062,1.);')
     .replace('#include <clearcoat_normal_fragment_begin>','#include <clearcoat_normal_fragment_begin>\n#ifdef USE_CLEARCOAT\nclearcoatNormal=lean(clearcoatNormal,(texture(gN,vP*9.).r+texture(gN,vP*4.).g)*.0000085*(1.-smoothstep(.0006,.003,length(fwidth(vP)))),1.);\n#endif')
     .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=aCo;\n#endif')
-    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=aL*aOn*vec3(1.5,2.75,3.0);')
-    .replace('#include <aomap_fragment>',`{float o=clamp(aO*1.12,0.,1.);reflectedLight.indirectDiffuse*=o;float nv=saturate(dot(geometryNormal,geometryViewDir));reflectedLight.indirectSpecular*=clamp(pow(nv+o,exp2(-16.*roughnessFactor-1.))-1.+o,0.,1.)*mix(.35,1.,o);reflectedLight.directDiffuse*=mix(.25,1.,o);reflectedLight.directSpecular=min(reflectedLight.directSpecular*mix(.12,1.,o),vec3(.55));
+    .replace('#include <emissivemap_fragment>',`{const vec3 cy=vec3(1.5,2.75,3.);totalEmissiveRadiance+=aL*cy*max(aOn*.12,woke(vP.xy)*1.3);
+if(aP>0.&&aL<.5){/* the plates around a light catch some of it */vec3 q=vP,no=normalize(vO);if(q.z>5.)q.z-=7.31;float s=0.;for(int i=0;i<2;i++){vec3 d=aG[i].xyz-q;float r=dot(d,d);s+=max(dot(no,d*inversesqrt(r+1e-5)),0.)*woke(aG[i].xy)*aG[i].w/(1.+r*190.*max(aG[i].w,1.));}
+totalEmissiveRadiance+=(diffuseColor.rgb*.62+.010)*cy*s*mix(.3,1.,aO);}}`)
+    .replace('#include <aomap_fragment>',`{float o=clamp(aO*1.12,0.,1.);o*=mix(.72,1.,o);float fall=mix(.50,1.08,smoothstep(.05,1.75,vP.y));reflectedLight.indirectSpecular*=fall;reflectedLight.indirectDiffuse*=fall*.7;reflectedLight.directDiffuse*=fall*.75;reflectedLight.indirectDiffuse*=o;float nv=saturate(dot(geometryNormal,geometryViewDir));reflectedLight.indirectSpecular*=clamp(pow(nv+o,exp2(-16.*roughnessFactor-1.))-1.+o,0.,1.)*mix(.35,1.,o);reflectedLight.directDiffuse*=mix(.25,1.,o);reflectedLight.directSpecular=min(reflectedLight.directSpecular*mix(.12,1.,o),vec3(.55));
 #ifdef USE_CLEARCOAT
 clearcoatSpecularDirect=min(clearcoatSpecularDirect,vec3(.8));clearcoatSpecularIndirect*=mix(.25,1.,o);
 #endif
 }`)
-    .replace('float aR,aMe,aH,aO,aL,aCo;','float aR,aMe,aH,aO,aL,aCo;float sat3(float x){return clamp(x,0.,1.);}');};
+    .replace('float aR,aMe,aH,aO,aL,aCo;','float aR,aMe,aH,aO,aL,aCo;float sat3(float x){return clamp(x,0.,1.);}\n/* power starts at the chest and reaches the eyes and arms a moment later */float woke(vec2 q){return smoothstep(0.,.58,aP*1.5-min(length(q-vec2(0.,1.38)),.45)*2.);}');};
   m.customProgramCacheKey=()=>'armor';return m}
 
 /* numbers were stored as byte columns of differences. Put every point and triangle back together */
@@ -72,6 +74,8 @@ export function unpack(b,at=0){const h=new Float32Array(b.slice(at,at+24)),nv=h[
 
 export function suits(scene,renderer,list,{R=10.3,from=17,step=10.2,cz=-4.4}={}){
   const all=[],root=new THREE.Group(),shared={grain:grain(),scuffs:scuffs()};scene.add(root);
+  /* the light lines of the bays have a glow of their own: thin, so the metal keeps its darks. For the reflections they count with their full strength */
+  const line=new THREE.MeshBasicMaterial({color:C(1.12,1.22,1.26)}),side=new THREE.MeshBasicMaterial({color:C(.62,.80,.82)});
   const back=new THREE.MeshStandardMaterial({color:0x12161a,metalness:.5,roughness:.5,envMapIntensity:.5}),pane=new THREE.MeshPhysicalMaterial({color:0x9fd4de,roughness:.02,transparent:true,opacity:.03,envMapIntensity:.3,specularIntensity:.35,depthWrite:false});
   /* the glass mirrors its surroundings, but lamps leave no hard dots on it */
   pane.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <aomap_fragment>','reflectedLight.directSpecular*=0.;')};
@@ -79,26 +83,37 @@ export function suits(scene,renderer,list,{R=10.3,from=17,step=10.2,cz=-4.4}={})
     /* case: plinth, back slats, side posts with strip lights, header */
     q.box(M.iron,w,.16,1.15,0,.08,-.1,0,.01).box(back,w,2.75,.06,0,1.5,-.62);for(let k=0;k<5;k++)for(const s of [-1,1])q.box(back,.8,.5,.05,s*.42,.42+k*.52,-.575,0,.012);
     q.box(M.iron,w+.1,.34,1.2,0,2.76,-.08,0,.012).box(M.iron,w+.1,.5,.9,0,3.15,-.25,0,.01);
-    for(const s of [-1,1]){q.box(M.iron,.1,2.6,1.1,s*(w/2+.02),1.4,-.1).box(M.white,.035,2.36,.03,s*(w/2-.05),1.36,.4).box(M.cool,.016,2.3,.02,s*(w/2-.05),1.36,-.52)}
-    q.box(M.white,w-.24,.012,.04,0,.17,.4).box(M.white,w-.24,.012,.04,0,2.58,.36).cyl(M.steelDark,.46,.5,.06,0,.19,-.1,0,0,0,48).cyl(M.cyan,.465,.465,.008,0,.205,-.1,0,0,0,64,true).box(pane,w-.14,2.42,.01,0,1.38,.46);
+    for(const s of [-1,1]){q.box(M.iron,.1,2.6,1.1,s*(w/2+.02),1.4,-.1).box(line,.022,2.36,.03,s*(w/2-.05),1.36,.4).box(side,.012,2.3,.02,s*(w/2-.05),1.36,-.52)}
+    q.box(line,w-.24,.010,.04,0,.17,.4).box(line,w-.24,.010,.04,0,2.58,.36).cyl(M.steelDark,.46,.5,.06,0,.19,-.1,0,0,0,48).cyl(M.cyan,.465,.465,.008,0,.205,-.1,0,0,0,64,true).box(pane,w-.14,2.42,.01,0,1.38,.46);
     q.build(g);
-    const mat=plate(FINISH[p.id],i*1.37,shared),man=new THREE.Group();man.position.set(0,.222,-.1);man.scale.setScalar(1.16);const half=[1,-1].map(s=>{const o=new THREE.Mesh(new THREE.BufferGeometry(),mat);o.scale.x=s;o.castShadow=o.receiveShadow=true;o.visible=false;man.add(o);return o});g.add(man);
+    const mat=plate(FINISH[p.id],i*1.37,shared),man=new THREE.Group();man.position.set(0,.222,-.1);man.scale.setScalar(p.id==='narrateai'?1.24:1.16);const half=[1,-1].map(s=>{const o=new THREE.Mesh(new THREE.BufferGeometry(),mat);o.scale.x=s;o.castShadow=o.receiveShadow=true;o.visible=false;man.add(o);return o});g.add(man);
     /* wash of light down the back wall and on the floor in front */
-    const f1=decal(glow,0x9fdbe6,2.3,3,.09);f1.position.set(0,1.5,-.54);const f2=decal(glow,0xbfeaf2,2.6,2.1,.16);f2.rotation.x=-90*D;f2.position.set(0,.012,1.05);g.add(f1,f2);
+    const f1=decal(glow,0x9fdbe6,2.3,3,.03);f1.position.set(0,1.5,-.54);const f2=decal(glow,0xbfeaf2,2.6,2.1,.09);f2.rotation.x=-90*D;f2.position.set(0,.012,1.05);g.add(f1,f2);
     const t=paint(512,96,(c,W,H)=>{c.clearRect(0,0,W,H);c.fillStyle='#d9f4f8';c.font='600 52px "Saira Condensed","Arial Narrow",sans-serif';c.textAlign='center';c.textBaseline='middle';try{c.letterSpacing='6px'}catch{}c.fillText(mark(p.id),W/2,H/2)},{text:true}),sign=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.262),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));sign.position.set(0,2.76,.531);g.add(sign);
-    all.push({id:p.id,group:g,man,mats:{a:mat,b:mat},half,geo:[null,null],use:-1,on:0})});
+    all.push({id:p.id,group:g,man,mats:{a:mat,b:mat},half,geo:[null,null],use:-1,on:0,power:0,reach:4.6,halo:[]})});let awake=null;const eye=V(0,0,0);
+  /* where the lights sit is read from the sculpture itself: the middle of the chest light and of the eyes. Each gets a small halo */
+  const lamps=s=>{const p=s.geo[1].attributes.position,a=s.geo[1].attributes.aux,mid=(y0,y1)=>{let n=0,x=0,y=0,z=0;for(let i=0;i<p.count;i++)if((a.getX(i)&7)===4&&p.getZ(i)>.03&&p.getY(i)>y0&&p.getY(i)<y1&&p.getX(i)<.2){n++;x+=p.getX(i);y+=p.getY(i);z+=p.getZ(i)}return n?V(x/n,y/n,z/n):null},c=mid(1.2,1.58),e=mid(1.6,1.9),old=s.id==='narrateai';/* the first suit's lamp is weaker than the later ones */
+    [[c,.40,old?.15:.22],[e,.17,old?.15:.24]].forEach(([q,size,gain],k)=>{if(!q)return;s.mats.a.userData.u.aG.value[k].set(q.x,q.y,q.z+.055,(k?.45:1)*(old?.42:1));for(const m of q.x<.03?[0]:[1,-1]){const o=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:0x8fe4f2,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));o.scale.setScalar(size);o.renderOrder=6;o.visible=false;o.userData={at:V(q.x*m,q.y,q.z),late:Math.min(Math.hypot(q.x,q.y-1.38),.45)*2,gain:m?gain*.6:gain};s.man.add(o);s.halo.push(o)}})};
   const show=(s,k)=>{if(s.use===k||!s.geo[k])return;s.use=k;for(const o of s.half){o.geometry=s.geo[k];o.visible=true}};
   return {group:root,all,shared,
     light(i,v){const s=all[i];s.on=v;s.mats.a.envMapIntensity=.03+v*1.27;s.mats.a.userData.u.aOn.value=v},
+    /* one suit is awake at a time: the one the visitor went to. null lets it sleep. It waits until the visitor stands in front of it, so the power up is seen */
+    wake(id){const s=id?all.find(q=>q.id===id):null;if(s===awake)return false;const was=awake;awake=s;return !s&&was.power>0},get awake(){return awake?.id||null},far(p){return awake?Math.hypot(p.x-awake.group.position.x,p.z-awake.group.position.z)>5.2:false},
+    tick(dt,cam){let begun=null;for(const s of all){const up=s===awake;if(!s.power){if(!up||Math.hypot(cam.x-s.group.position.x,cam.z-s.group.position.z)>s.reach)continue;begun=s.id}s.power=clamp(s.power+(up?dt/1.7:-dt/1.0));s.mats.a.userData.u.aP.value=s.power;s.man.worldToLocal(eye.copy(cam));
+      for(const o of s.halo){const q=o.userData,d=o.position.copy(eye).sub(q.at),l=d.length()||1;d.divideScalar(l);const k=clamp((s.power*1.5-q.late)/.58),f=Math.pow(clamp(d.z*1.05),3);d.multiplyScalar(Math.min(.12,l*.2)).add(q.at);o.material.opacity=k*k*(3-2*k)*f*q.gain;o.visible=o.material.opacity>.002}}return begun},
     /* the quick version of all six comes in one file */
-    quick(b){let at=0;for(const s of all){const n=new DataView(b).getUint32(at,true);s.geo[1]=unpack(b.slice(at+4,at+4+n)).g;show(s,1);at+=4+n}},
+    quick(b){let at=0;for(const s of all){const n=new DataView(b).getUint32(at,true);s.geo[1]=unpack(b.slice(at+4,at+4+n)).g;show(s,1);lamps(s);at+=4+n}},
     fine(id,b){const s=all.find(q=>q.id===id);s.geo[0]=unpack(b).g},
+    /* one forearm with its hand, taken from a suit and set upright: the wrist up, the open elbow in the stand. Called again when the full sculpture has arrived */
+    glove(id,env,old){const s=all.find(q=>q.id===id),src=s.geo[0]||s.geo[1],p=src.attributes.position,ix=src.index.array,I=[],low=V(0,0,0),top=V(0,0,0);let nl=0,nt=0;const ok=i=>p.getX(i)>.252&&p.getY(i)<1.205&&p.getY(i)>.66;for(let t=0;t<ix.length;t+=3)if(ok(ix[t])&&ok(ix[t+1])&&ok(ix[t+2])){I.push(ix[t],ix[t+1],ix[t+2]);const y=p.getY(ix[t]);if(y>1.15){top.x+=p.getX(ix[t]);top.y+=y;top.z+=p.getZ(ix[t]);nt++}else if(y>.90&&y<.95){low.x+=p.getX(ix[t]);low.y+=y;low.z+=p.getZ(ix[t]);nl++}}
+      const g=new THREE.BufferGeometry();for(const k in src.attributes)g.setAttribute(k,src.attributes[k]);g.setIndex(I);const hold=old||new THREE.Group();let o=hold.children[0];if(o){o.geometry=g}else{const m=plate(FINISH[id],7.7,shared);m.envMap=env;m.envMapIntensity=1;o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;hold.add(o)}
+      top.divideScalar(nt);low.divideScalar(nl);const turn=new THREE.Quaternion().setFromUnitVectors(low.sub(top).normalize(),V(0,1,0));o.quaternion.copy(turn);o.position.copy(top).applyQuaternion(turn).negate();return hold},
     /* close up the full sculpture is drawn, further away the quick one */
     near(cam,r){for(const s of all){const d=Math.hypot(cam.position.x-s.group.position.x,cam.position.z-s.group.position.z);show(s,s.geo[0]&&d<(s.use===0?r+.4:r)?0:1)}},
     /* photograph one bay from the inside and let that be what the metal reflects. The others are the same bay, turned */
     stand(t){for(const s of all)s.mats.a.envMap=t;back.envMap=pane.envMap=t},
     reflect(hide=[],size=512){const s=all[2],off=[...hide,...all.map(q=>q.man)].filter(o=>o.visible);off.forEach(o=>o.visible=false);const panes=[];root.traverse(o=>{if(o.isMesh&&o.material===pane&&o.visible){o.visible=false;panes.push(o)}});
-      const soft=(c,w,h,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:C(...c),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(s.group.localToWorld(V(0,1.35,0)));s.group.add(m);m.lookAt(s.group.localToWorld(V(0,1.35,0)));return m},cards=[soft([.55,.60,.63],2.6,1.5,-1.5,2.3,3.4),soft([.42,.40,.37],2.4,1.4,1.7,2.1,3.4),soft([.16,.18,.19],5,1.2,0,.5,4.2),soft([2.2,2.45,2.55],1.3,.3,0,2.5,.1)];
+      const soft=(c,w,h,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:C(...c),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(s.group.localToWorld(V(0,1.35,0)));s.group.add(m);m.lookAt(s.group.localToWorld(V(0,1.35,0)));return m},cards=[soft([3.0,3.2,3.3],.55,2.6,-1.75,1.9,2.3),soft([1.5,1.42,1.32],.40,2.4,1.95,1.7,2.0),soft([.055,.06,.065],5,1.6,0,1.1,4.2),soft([4.2,4.6,4.8],1.3,.34,0,2.5,.1)],lc=line.color.clone(),sc=side.color.clone();line.color.setRGB(2.6,2.9,3);side.color.setRGB(1.9,2.5,2.45);
       const rt=new THREE.WebGLCubeRenderTarget(size,{type:THREE.HalfFloatType}),cc=new THREE.CubeCamera(.12,40,rt);root.updateMatrixWorld(true);cc.position.copy(s.group.localToWorld(V(0,1.4,-.02)));scene.add(cc);cc.update(renderer,scene);scene.remove(cc);const pm=new THREE.PMREMGenerator(renderer),env=pm.fromCubemap(rt.texture).texture;pm.dispose();rt.dispose();
-      cards.forEach(m=>{s.group.remove(m);m.geometry.dispose();m.material.dispose()});off.forEach(o=>o.visible=true);panes.forEach(o=>o.visible=true);
+      line.color.copy(lc);side.color.copy(sc);cards.forEach(m=>{s.group.remove(m);m.geometry.dispose();m.material.dispose()});off.forEach(o=>o.visible=true);panes.forEach(o=>o.visible=true);
       for(const q of all){q.mats.a.envMap=env;q.mats.a.envMapRotation.set(0,q.group.rotation.y-s.group.rotation.y,0)}back.envMap=pane.envMap=env;return env}}}
