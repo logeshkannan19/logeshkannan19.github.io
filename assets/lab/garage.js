@@ -1,6 +1,7 @@
 /* The vehicles: one straight row of cars along the window wall, each under its own lamp, the last one under its cloth, and two motorcycles on the workshop floor. Lamps, floor lines and places belong to the hall, the vehicles come from fleet.js. */
-import {THREE,V,D,M,Batch} from './kit.js';
+import {THREE,V,D,M,Batch,paint,rand} from './kit.js';
 import {vehicle,fleet,ORDER} from './fleet.js';
+import {lit,take,level} from './beam.js';
 const C=(r,g,b)=>new THREE.Color(r,g,b);
 /* centre x, z and turn of each lit place on the floor */
 export const BAYS=[0,1,2,3,4,5].map(i=>({x:6.65,z:-14+i*3.1,ry:-58}));
@@ -9,7 +10,8 @@ const NOSE=2.38,STAND={g63:{...BAYS[0],n:2.34},svj:{...BAYS[1],n:2.60},f812:{...
 for(const b of Object.values(STAND))if(b.n){const v=NOSE-b.n;b.x+=v*Math.sin(b.ry*D);b.z+=v*Math.cos(b.ry*D)}
 
 export function garage(scene,renderer,load){
-  const all=[],set=[],q=new Batch(),tube=new THREE.MeshBasicMaterial({color:C(3.6,3.95,4.1)}),line=new THREE.MeshStandardMaterial({color:0x8d8f8c,roughness:.8,transparent:true,opacity:.34,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+  const all=[],set=[],q=new Batch(),tube=new THREE.MeshBasicMaterial({color:C(3.6,3.95,4.1)}),line=new THREE.MeshStandardMaterial({color:0x8d8f8c,roughness:.8,transparent:true,opacity:.46,alphaMap:paint(32,1024,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);for(let i=0;i<900;i++){const a=rand();x.fillStyle=`rgba(0,0,0,${.15+a*.6})`;const y=rand()*h,l=1+rand()*rand()*(Math.sin(y*.013)>.2?16:5);x.fillRect(rand()*w-3,y,1+rand()*9,l)}for(const u of [0,w-2]){x.fillStyle='rgba(0,0,0,.6)';for(let i=0;i<240;i++)x.fillRect(u,rand()*h,2,1+rand()*5)}},{srgb:false}),depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+  line.onBeforeCompile=lit;let hot=null;const eye=V(0,0,0);
   BAYS.forEach((b,i)=>{const s=Math.sin(b.ry*D),c=Math.cos(b.ry*D),at=(u,v)=>[b.x+v*s+u*c,b.z+v*c-u*s];
     {/* lamp over the car, hung from the ceiling */const k=.8,[x,z]=at(0,k);q.box(M.iron,.16,.07,4.3,x,3.93,z,b.ry*D,.01).box(tube,.085,.02,4.2,x,3.885,z,b.ry*D);for(const v of [-1.7,1.7]){const [px,pz]=at(0,v+k);q.bar(M.iron,[px,3.95,pz],[px,5.7,pz],.007)}}
     for(const u of i?[1.55]:[-1.55,1.55]){const [x,z]=at(0,.1),m=new THREE.Mesh(new THREE.PlaneGeometry(.055,4.9),line);m.rotation.order='YXZ';m.rotation.set(-90*D,b.ry*D,0);m.position.set(x,.005,z+u);m.receiveShadow=true;scene.add(m);set.push(m)}});
@@ -26,12 +28,16 @@ export function garage(scene,renderer,load){
     near(cam,r){let c=false;for(const s of all){const d=Math.hypot(cam.position.x-s.b.x,cam.position.z-s.b.z),k=d<(s.v.level===0?r+.4:r)?0:1;if(!k&&!s.v.full&&!s.ask)s.ask=load(`v-${s.id}.bin`).then(b=>s.v.fine(b)).catch(()=>{});if(k===1||s.v.full){if(k!==s.v.level){s.v.show(k);c=true}}}return c},
     /* the floor mirrors the light models */
     mirror(on){for(const s of all)if(on){s.was=s.v.level;s.v.show(1)}else s.v.show(s.was)},
+    /* one engine runs at a time: the one the visitor went to. null turns it off */
+    drive(id){const s=id?all.find(q=>q.id===id):null;if(s===hot)return false;hot?.v.stop();hot=s;if(s){s.v.start();const e=s.v.eyes,o=s.man;if(e){o.updateMatrixWorld();take(id,o.localToWorld(V(e.x,e.y,e.z)),o.localToWorld(V(-e.x,e.y,e.z)),V(0,0,1).transformDirection(o.matrixWorld),id==='must'?[1,.80,.55]:s.b.bike?[1.65,1.75,1.8]:[.92,.97,1])}}return true},
+    get running(){return hot?.id||null},far(p){return hot?Math.hypot(p.x-hot.b.x,p.z-hot.b.z)>(hot.b.bike?4.6:6.4):false},
+    tick(dt,cam,calm){for(const s of all)if(s.v.live){s.v.drive(dt,s.man.worldToLocal(eye.copy(cam)),calm);level(s.id,s.v.st.beam,!s.v.live)}},
     light(v){tube.color.setRGB(3.6*v,3.95*v,4.1*v)},
     /* one photograph of the hall, taken where the vehicles stand and without them: that is what the paint mirrors. The windows count as plain daylight in it, so that black stays black and grey stays grey */
     stand(t){for(const s of all)s.v.env(t,0)},
     reflect(hide,size,blind){const warm=blind.color.clone();blind.color.setRGB(.60,.80,1.62);const off=[...hide,...all.map(s=>s.man)].filter(o=>o.visible);off.forEach(o=>o.visible=false);
       const shoot=(o,cards)=>{const soft=cards.map(([c,w,h,x,y,z])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:C(...c),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(o);scene.add(m);return m}),rt=new THREE.WebGLCubeRenderTarget(size,{type:THREE.HalfFloatType}),cc=new THREE.CubeCamera(.1,40,rt);
         cc.position.copy(o);scene.add(cc);cc.update(renderer,scene);scene.remove(cc);const pm=new THREE.PMREMGenerator(renderer),env=pm.fromCubemap(rt.texture).texture;pm.dispose();rt.dispose();soft.forEach(m=>{scene.remove(m);m.geometry.dispose();m.material.dispose()});return env};
-      /* the row is long, so its two halves get a photograph each, with the same soft lamps in front of the cars */tube.color.multiplyScalar(2.2);const half=z=>shoot(V(5.6,.85,z),[[[.80,.85,.89],7,1.5,-1.8,2.3,z+.6],[[.50,.51,.51],3.6,1.5,1.7,2.4,z+5.6],[[.34,.355,.365],6,.9,.8,.62,z+3.4],[[.10,.11,.115],8,5,5.6,5.3,z]]),row=half(-10.6),near=half(-2.4);tube.color.multiplyScalar(1/2.2);
-      const shop=shoot(V(-4.6,.75,-5.2),[[[.85,.88,.90],5,1.3,-1.2,2.2,-3.4],[[.45,.46,.47],3.2,1.6,-3.2,2.1,-9.2]]);
+      /* the row is long, so its two halves get a photograph each, with the same soft lamps in front of the cars */tube.color.multiplyScalar(2.2);const half=z=>shoot(V(5.6,.85,z),[[[2.5,2.65,2.75],7.5,.42,-1.5,2.9,z+.6],[[1.1,1.12,1.12],4.2,.40,1.7,2.7,z+5.6],[[.10,.105,.11],6,1.1,.8,.62,z+3.4],[[.05,.055,.058],8,5,5.6,5.3,z]]),row=half(-10.6),near=half(-2.4);tube.color.multiplyScalar(1/2.2);
+      const shop=shoot(V(-4.6,.75,-5.2),[[[2.4,2.5,2.55],5,.40,-1.2,2.5,-3.4],[[1.0,1.02,1.04],3.2,.45,-3.2,2.4,-9.2]]);
       blind.color.copy(warm);off.forEach(o=>o.visible=true);for(const s of all)s.v.env(s.b.bike?shop:s.b.near?near:row,0)}}}

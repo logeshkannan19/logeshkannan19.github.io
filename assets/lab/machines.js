@@ -1,5 +1,6 @@
 /* Robot arms, the engineering bench, the research glass and the vault: all modelled here from simple shapes. */
-import {THREE,D,M,Batch,loft,rand} from './kit.js';
+import {THREE,V,D,M,Batch,loft,lathe,rand,paint} from './kit.js';
+import {sweep} from './chair.js';
 /* Six-joint workshop arm */
 export function robot(scale=1,col=M.iron){
   const root=new THREE.Group(),J=[],grp=(p,x,y,z)=>{const o=new THREE.Group();o.position.set(x,y,z);p.add(o);J.push(o);return o};root.scale.setScalar(scale);
@@ -18,22 +19,36 @@ export function robot(scale=1,col=M.iron){
 export function bench(scene,x,z,ry){
   const g=new THREE.Group(),b=new Batch();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const h=.9;
   b.box(M.steel,2.5,.05,.95,0,h,0,0,.006).box(M.steelDark,2.4,.03,.85,0,.28,0);for(const i of [-1,1])for(const k of [-1,1])b.box(M.steelDark,.06,h-.02,.06,i*1.18,h/2-.02,k*.41,0,.005);
-  b.box(M.steelDark,2.5,.75,.04,0,1.32,-.46,0,.01);for(let i=0;i<46;i++)b.cyl(M.black,.006,.006,.05,-1.15+(i%23)*.105,1.12+(i/23|0)*.35,-.44,90*D,0,0,8);
-  for(let i=0;i<9;i++){const L=.14+rand()*.14,px=-1+i*.24;b.box(i%3?M.steelDark:M.red,.022,L,.012,px,1.52-L/2,-.425,0,.004).cyl(M.chrome,.02,.02,.012,px,1.52-L,-.425,90*D)}
+  /* punched board with the hand tools on it */
+  const holes=paint(64,64,(x)=>{x.fillStyle='#34383a';x.fillRect(0,0,64,64);x.fillStyle='#4a4f52';x.beginPath();x.arc(32,33.5,7.6,0,7);x.fill();x.fillStyle='#050606';x.beginPath();x.arc(32,32,6.6,0,7);x.fill()},{repeat:[50,15]}),board=new THREE.MeshStandardMaterial({map:holes,metalness:.45,roughness:.55});
+  b.box(M.steelDark,2.5,.75,.03,0,1.32,-.465,0,.006).add(board,new THREE.PlaneGeometry(2.46,.71),0,1.32,-.449).box(M.steel,2.5,.018,.05,0,1.70,-.46,0,.004);
+  const cut=(s,d)=>new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:.0012,bevelSize:.0012,bevelSegments:2,curveSegments:14}),hook=(x,y)=>b.cyl(M.chrome,.0028,.0028,.040,x,y,-.430,90*D,0,0,8);
+  /* combination spanners, large to small */
+  for(let i=0;i<7;i++){const k=1-i*.085,x=-1.12+i*.085,y=1.60,L=.235*k,r=.0175*k,w=.0062*k,a=new THREE.Shape(),c=new THREE.Shape(),e=33*D;a.absarc(0,0,r*.92,0,7,false);{const o=new THREE.Path();for(let q=0;q<12;q++){const t=q*30*D,u=r*(q%2?.60:.54);q?o.lineTo(Math.cos(t)*u,Math.sin(t)*u):o.moveTo(u,0)}o.closePath();a.holes.push(o)}
+    c.moveTo(-r*.55,-r*.95);c.lineTo(-r*.55,r*.12);c.lineTo(r*.55,r*.12);c.lineTo(r*.55,-r*.95);c.absarc(0,0,r*1.12,-90*D+e,270*D-e,false);c.closePath();
+    b.add(M.chrome,cut(a,.0065*k),x,y,-.430).add(M.chrome,cut(c,.0060*k),x,y-L,-.430,0,0,15*D).box(M.chrome,w*2,L-r*1.7,.0052,x,y-L/2,-.4265,0,.0022);hook(x,y+r*.35)}
+  /* screwdrivers */
+  for(let i=0;i<4;i++){const x=-.42+i*.075,y=1.585,L=[.15,.13,.17,.11][i],m=i%2?M.red:M.black;b.add(m,lathe([[0,0],[.0095,0],[.0125,.006],[.0128,.030],[.0105,.044],[.0125,.062],[.0128,.088],[.0095,.099],[0,.100]],7),x,y-.05,-.424).cyl(M.chrome,.0032,.0032,L,x,y-.05-L/2,-.424,0,0,0,12).box(M.chrome,.0075,.012,.0022,x,y-.05-L,-.424);b.box(M.steelDark,.034,.006,.034,x,y-.055,-.428,0,.002)}
+  /* hammer, and two pairs of pliers */
+  b.add(M.black,loft([[-.27,.010,.0135,2.4],[-.20,.0115,.0155,2.4],[-.10,.0095,.0125,2.4],[0,.0085,.011,2.4]]),.02,1.615,-.420).box(M.steelDark,.105,.028,.026,.02,1.622,-.420,0,.006).cyl(M.steel,.0165,.0165,.026,.080,1.622,-.420,0,0,90*D,20).box(M.steel,.036,.010,.024,-.045,1.620,-.420,0,.004,0,.12);hook(.02,1.60);
+  for(const [x,k] of [[.20,1],[.315,.84]]){for(const s of [-1,1])b.add(M.red,sweep([[x+s*.004*k,1.560,-.424],[x+s*.015*k,1.535,-.424],[x+s*.024*k,1.490,-.424],[x+s*.017*k,1.430,-.424]],t=>[.0056*k,.0050*k],{n:10,steps:16,up:V(0,0,1)})).add(M.steelDark,loft([[0,.0075*k,.0055,3],[.024*k,.0068*k,.0050,3],[.052*k,.0026*k,.0036,3]]),x+s*.0058*k,1.565,-.424);b.cyl(M.chrome,.0072*k,.0072*k,.015,x,1.562,-.424,90*D,0,0,16);hook(x,1.552)}
+  /* measuring rule and a coil of cable */
+  b.box(M.steel,.60,.030,.0022,.76,1.565,-.440,0,.001);for(let i=0;i<31;i++)b.box(M.black,.0008,i%5?.007:.012,.0006,.475+i*.019,1.578-(i%5?.0035:.006),-.4385);for(const x of [.50,1.02])hook(x,1.583);
+  for(let i=0;i<5;i++)b.add(M.rubber,new THREE.TorusGeometry(.072+i%2*.005,.0045,8,44),.62+i*.0012,1.395-i*.001,-.432+i*.0052,0,0,i*.4);hook(.62,1.462);
   const gear=(r,t,n,px,py,pz,rx=0,m=M.steelDark)=>{const s=new THREE.Shape();for(let i=0;i<n*4;i++){const a=i/(n*4)*Math.PI*2,q=(i%4<2)?r:r*.88;i?s.lineTo(Math.cos(a)*q,Math.sin(a)*q):s.moveTo(q,0)}s.closePath();const o=new THREE.Path();o.absarc(0,0,r*.3,0,7,true);s.holes.push(o);b.add(m,new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:true,bevelSize:.002,bevelThickness:.002,bevelSegments:1,curveSegments:8}),px,py,pz,rx)};
   gear(.12,.05,30,.78,h+.08,.14,-90*D);gear(.085,.04,22,.8,h+.14,.13,-90*D,M.steel);gear(.07,.03,18,.55,h+.06,.26,-90*D,M.copper);
   for(let i=0;i<3;i++)b.cyl(M.steel,.1-i*.022,.1-i*.022,.045,-.9,h+.05+i*.045,.18).cyl([M.copper,M.red,M.steelDark][i],.045,.045,.07,-.55+i*.13,h+.06,.3,0,0,0).cyl(M.black,.058,.058,.008,-.55+i*.13,h+.1,.3).cyl(M.black,.058,.058,.008,-.55+i*.13,h+.024,.3);
   b.tube(M.rubber,[[.1,h+.035,.3],[.3,h+.035,.38],[.42,h+.035,.24],[.26,h+.035,.18],[.12,h+.035,.26]],.007).tube(M.red,[[.0,h+.035,.34],[.2,h+.035,.42],[.36,h+.035,.34],[.5,h+.035,.4]],.005);
-  /* the piece being built: a mechanical forearm on a stand */
-  b.cyl(M.black,.1,.12,.03,0,h+.04,0).cyl(M.steelDark,.02,.02,.2,0,h+.14,0);
-  b.add(M.steel,loft([[0,.05,.05,3],[.05,.062,.06,3],[.2,.075,.07,2.8],[.32,.06,.055,3],[.36,.045,.04,3]]),0,h+.24,0,.25);for(const s of [-1,1]){b.bar(M.chrome,[s*.06,h+.3,.03],[s*.05,h+.55,.1],.008).tube(M.copper,[[s*.04,h+.28,.05],[s*.075,h+.42,.1],[s*.04,h+.58,.14]],.005)}
-  for(let i=0;i<4;i++)b.box(M.steelDark,.02,.09,.022,-.036+i*.024,h+.66,.155,0,.006,.35).box(M.steel,.018,.055,.02,-.036+i*.024,h+.725,.19,0,.005,.75);b.box(M.steelDark,.022,.075,.022,.066,h+.6,.145,-.6,.006,.5).box(M.steel,.1,.1,.036,0,h+.595,.13,0,.01,.3).box(M.steelDark,.108,.018,.044,0,h+.633,.143,0,.005,.3);
+  /* the piece being built: a gauntlet on a stand, the armor itself comes from the suits */
+  b.add(M.black,lathe([[0,0],[.115,0],[.118,.004],[.114,.020],[.070,.026],[.030,.034],[0,.034]],44),0,h+.025,.02).cyl(M.steelDark,.013,.013,.09,0,h+.10,.02).add(M.steelDark,lathe([[0,.0],[.034,.0],[.050,.012],[.053,.046],[.049,.048],[.046,.016],[0,.010]],36),0,h+.14,.02);
   b.build(g);return g}
 
 /* Research glass: a lit cabinet with shelves */
 export function vitrine(scene,x,z,ry){const g=new THREE.Group(),b=new Batch();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
   b.box(M.steelDark,1.3,.5,.6,0,.25,0,0,.015).box(M.steelDark,1.3,.06,.6,0,1.95,0,0,.01);for(const i of [-1,1])for(const k of [-1,1])b.box(M.steelDark,.025,1.45,.025,i*.63,1.22,k*.28);b.box(M.cool,1.2,.012,.02,0,1.915,.26).box(M.cool,1.2,.012,.02,0,1.915,-.24);
-  b.box(M.glass,1.25,1.42,.008,0,1.21,.285).box(M.glass,.008,1.42,.55,.63,1.21,0).box(M.glass,.008,1.42,.55,-.63,1.21,0).box(M.glass,1.22,.01,.52,0,1.2,0);
+  /* clear panes: hardly any colour of their own, only what they reflect, and the greenish light that gathers in a cut edge */
+  const pane=new THREE.MeshPhysicalMaterial({color:0x020303,roughness:.02,transparent:true,opacity:.085,envMapIntensity:.8,depthWrite:false}),edge=new THREE.MeshStandardMaterial({color:0x16302c,roughness:.25,emissive:0x2c6a62,emissiveIntensity:.17});
+  b.box(pane,1.25,1.42,.008,0,1.21,.285).box(pane,.008,1.42,.55,.63,1.21,0).box(pane,.008,1.42,.55,-.63,1.21,0).box(pane,1.22,.01,.52,0,1.2,0).box(edge,1.22,.0085,.003,0,1.2,.2605).box(edge,.003,.0085,.52,.6105,1.2,0).box(edge,.003,.0085,.52,-.6105,1.2,0);
   b.build(g);return g}
 
 /* Document vault: a round door set in the far wall */

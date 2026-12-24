@@ -1,5 +1,6 @@
 /* Curved brushed-metal workstation, executive chair, four glass displays and two monitor stands. */
 import {THREE,V,D,M,Batch,loft,lathe,rand,paint,clamp} from './kit.js';
+import {chair} from './chair.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 export const DESK=.78;
 const C={z:.95,ox:2.45,oz:1.95,ix:1.42,iz:1.02};
@@ -67,13 +68,4 @@ vec3 hit(int i,sampler2D t,vec3 p,vec3 r){vec3 n=normalize(cross(sU[i],sV[i]));f
 vec3 c=vec3(0.,1.56,-.62)-vW;float l=length(c),g=pow(max(dot(r,c/l),0.),46.);a+=vec3(.3,1.,1.15)*g*.55*cOn;}outgoingLight+=a*(.85+.6*pow(1.-clamp(-vd.y,0.,1.),2.));}
 #include <opaque_fragment>`)};return m}
 const wood=new THREE.MeshStandardMaterial({color:0x4a2615,roughness:.42}),cup=new THREE.MeshPhysicalMaterial({color:0x151719,roughness:.25,clearcoat:.6});
-const page=new THREE.MeshStandardMaterial({roughness:.95,side:THREE.DoubleSide,map:paint(256,340,(x,w,h)=>{x.fillStyle='#ddd6c4';x.fillRect(0,0,w,h);x.fillStyle='#4b473f';for(let r=0;r<2;r++)for(let i=0;i<34;i++){if(rand()<.12)continue;x.fillRect(20+r*114,26+i*8.6,60+rand()*40,2)}x.strokeStyle='#4b473f';x.lineWidth=1.4;x.fillStyle='#ddd6c4';x.fillRect(130,120,110,96);x.strokeRect(140,128,88,76);x.beginPath();x.arc(184,166,26,0,7);x.stroke();x.beginPath();x.arc(184,166,14,0,7);x.stroke()})});
-function chair(b){const x=0,z=1.62;
-  for(let i=0;i<5;i++){const a=i*72*D+.3;b.beam(M.chrome,[x,.13,z],[x+Math.sin(a)*.31,.085,z+Math.cos(a)*.31],.05,.03).cyl(M.rubber,.03,.03,.045,x+Math.sin(a)*.31,.03,z+Math.cos(a)*.31,0,a,90*D)}
-  b.cyl(M.chrome,.026,.026,.3,x,.29,z).cyl(M.iron,.04,.045,.18,x,.22,z).box(M.iron,.28,.05,.3,x,.43,z,0,.02);
-  const cushion=(w,h,d)=>new RoundedBoxGeometry(w,h,d,5,Math.min(w,h,d)*.42);
-  b.add(M.leather,cushion(.56,.13,.54),x,.52,z-.02,.03);
-  /* back in soft horizontal rolls, gently hugging */
-  for(let i=0;i<5;i++){const y=.66+i*.118,k=i/4,w=.52-.05*k*k;for(const s of [-1,0,1])b.add(M.leather,cushion(w*.36,.122,.1-.012*k),x+s*w*.32,y,z+.255+k*.07-Math.abs(s)*.022,-.12,s*-.16)}
-  b.add(M.iron,loft([[0,.2,.02,3],[.1,.25,.026,3],[.45,.24,.026,3],[.6,.2,.02,3],[.64,.1,.01,3]]),x,.6,z+.325,.115);
-  for(const s of [-1,1]){b.tube(M.chrome,[[x+s*.26,.47,z+.12],[x+s*.34,.5,z+.08],[x+s*.345,.66,z+.06],[x+s*.34,.7,z+.02]],.014).add(M.leather,cushion(.07,.04,.3),x+s*.34,.715,z-.03)}}
+const page=new THREE.MeshStandardMaterial({color:0xa8a8a8,roughness:.95,side:THREE.DoubleSide,map:paint(256,340,(x,w,h)=>{x.fillStyle='#ddd6c4';x.fillRect(0,0,w,h);x.fillStyle='#4b473f';for(let r=0;r<2;r++)for(let i=0;i<34;i++){if(rand()<.12)continue;x.fillRect(20+r*114,26+i*8.6,60+rand()*40,2)}x.strokeStyle='#4b473f';x.lineWidth=1.4;x.fillStyle='#ddd6c4';x.fillRect(130,120,110,96);x.strokeRect(140,128,88,76);x.beginPath();x.arc(184,166,26,0,7);x.stroke();x.beginPath();x.arc(184,166,14,0,7);x.stroke()})});

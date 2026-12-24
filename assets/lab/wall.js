@@ -3,6 +3,7 @@
 import {THREE,V,D,M,Batch,clamp,lettered} from './kit.js';
 import {skin,parts} from './vehicles.js';
 import {both} from './table.js';
+import {heart} from './relics.js';
 const FW=1024,FH=640,F='"Saira Condensed","Arial Narrow",sans-serif',HOLD=8,FADE=.9;
 export const TV={x:-3.05,y:3.62,z:6.9,h:1.86},SHOW={x:5.75,z:6.42,w:3.3};
 
@@ -33,8 +34,7 @@ export function wall(scene,projects,{light=false}={}){
   for(const u of [-.5,.5])b.box(M.iron,.022,H1-H0,.30,x+u*w/3,(H0+H1)/2,bk-.18,0,.004);
   for(let i=0;i<3;i++){const X=x+(i-1)*w/3;b.cyl(M.steelDark,.17,.185,.035,X,H0+.017,z,0,0,0,48).add(M.cyan,new THREE.TorusGeometry(.172,.003,6,64),X,H0+.036,z,90*D).cyl(M.chrome,.022,.022,.16,X,H0+.11,z).cyl(M.black,.075,.05,.07,X,H0+.215,z+.02,0,0,0,32)}
   /* a round lamp of ten cells on the wall above it */
-  const ry=3.18;for(const [r,q,m,d] of [[.70,.030,M.steelDark,.05],[.61,.012,M.steel,.065],[.36,.014,M.steel,.065],[.20,.012,M.chrome,.075]])b.add(m,new THREE.TorusGeometry(r,q,10,96),x,ry,6.98-d);b.cyl(M.iron,.70,.70,.04,x,ry,6.97,90*D,0,0,72).cyl(cell,.115,.115,.012,x,ry,6.93,90*D,0,0,48);
-  for(let i=0;i<10;i++){const a=i*36*D,s=new THREE.Shape(),e=.235;s.absarc(0,0,.565,-e,e,false);s.absarc(0,0,.415,e,-e,true);b.add(cell,new THREE.ExtrudeGeometry(s,{depth:.012,bevelEnabled:false,curveSegments:10}),x,ry,6.925,0,0,a);const c=a+18*D;b.box(M.copper,.15,.030,.035,x+Math.cos(c)*.49,ry+Math.sin(c)*.49,6.94,0,.004,0,c)}
+  const ry=3.18,rim=new THREE.MeshBasicMaterial(),lamp=heart(null,cell,rim);lamp.scale.setScalar(4.35);lamp.rotation.y=180*D;lamp.position.set(x,ry,6.80);g.add(lamp);lamp.traverse(o=>{o.castShadow=false});b.add(M.steelDark,new THREE.TorusGeometry(.715,.028,12,96),x,ry,6.93);
   b.build(g,{cast:false});
   /* three finishes: brushed steel, dark red with steel, black with bronze. The shape is the one on the hologram table */
   const steel=[.56,.57,.58,1,.24,5,.2],dark=[.035,.036,.038,.9,.34,0,.3],seal=[.02,.02,.021,0,.7,6,0],eye=[.62,1,1.08,0,.3,7,0],set=(a,c)=>[a,c,seal,[.34,.34,.35,1,.3,0,0],eye,seal,c,seal],mats=[],heads=[];
@@ -46,7 +46,7 @@ export function wall(scene,projects,{light=false}={}){
     /* one photograph from the middle of the cabinet, with two soft lamps in front: that is what the helmets mirror */
     reflect(renderer,hide,size){const o=V(x,H0+.5,z-.1),off=[...hide,...heads].filter(q=>q.visible);off.forEach(q=>q.visible=false);const soft=[[[2.1,2.15,2.2],2.6,.7,x-.6,2.7,4.4],[[.75,.78,.8],.5,1.8,x+2.1,1.5,5.0],[[.55,.57,.6],.5,1.8,x-2.2,1.4,5.2]].map(([c,a,h,X,Y,Z])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(a,h),new THREE.MeshBasicMaterial({color:new THREE.Color(...c),side:THREE.DoubleSide}));m.position.set(X,Y,Z);m.lookAt(o);scene.add(m);return m}),rt=new THREE.WebGLCubeRenderTarget(size,{type:THREE.HalfFloatType}),cc=new THREE.CubeCamera(.05,30,rt);
       cc.position.copy(o);scene.add(cc);cc.update(renderer,scene);scene.remove(cc);const pm=new THREE.PMREMGenerator(renderer),env=pm.fromCubemap(rt.texture).texture;pm.dispose();rt.dispose();soft.forEach(m=>{scene.remove(m);m.geometry.dispose();m.material.dispose()});off.forEach(q=>q.visible=true);for(const m of mats)m.envMap=env},
-    set(v){film.m.color.setScalar(.78*v);info.m.color.setScalar(.78*v);cell.color.setRGB(.26*v,1.12*v,1.32*v)},
+    set(v){film.m.color.setScalar(.78*v);info.m.color.setScalar(.78*v);cell.color.setRGB(.34*v,1.02*v,1.18*v);rim.color.setRGB(.16*v,.62*v,.74*v)},
     /* watch: somebody stands in front of the screen. still: no motion wanted */
     tick(t,dt,watch,still){want=watch&&!still&&!light&&!navigator.connection?.saveData;if(want&&!playing&&(!vid||vid.paused)&&!vid?.asked){play();vid.asked=1}if(!want&&vid){vid.asked=0;if(playing){vid.pause();playing=false;turn=who;at=t;step=-1;done=-1;label()}}
       if(playing){tock+=dt;if(tock>.036&&vid.readyState>1){tock=0;picture(vid);const d=clamp(vid.currentTime/(vid.duration||1));if(d-done>.02||d<done){done=d;label()}}return}
