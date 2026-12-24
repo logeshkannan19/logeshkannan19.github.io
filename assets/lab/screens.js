@@ -1,9 +1,8 @@
 /* What the monitors show. Every line and number comes from data.js. Each screen redraws a few times a second. */
 import {THREE,clamp,mix} from './kit.js';
-import {data,live} from '../os/core.js';
+import {data,live,clock,zone} from '../os/core.js';
 const C='#7fe9f6',W='#e6f8fb',S='#a9d6dd',G='rgba(127,233,246,',F='"Saira Condensed","Arial Narrow",sans-serif',MONO='"JetBrains Mono",ui-monospace,monospace';
 const face=new Image();face.src=new URL('../../media/logesh.webp',import.meta.url).href;
-export const clock=()=>new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());
 const today=()=>{const d=new Date(),y=d.getFullYear();return y+(d-new Date(y,0,1))/31557600000};
 function pen(x,w,h){
   const o={x,w,h,
@@ -26,7 +25,7 @@ const draw={
     p.text(data.role,356,112,40,W,{weight:600});let b=p.wrap(data.about,356,156,w-392,27,34,'#b9dde3');
     b+=14;for(const c of data.creed){p.text(c,356,b,24,C);b+=31}
     b+=10;p.line(356,b,w-24,b);data.counts.forEach(([n,l],i)=>{p.text(n,356+i*170,b+66,60);p.text(l,356+i*170,b+94,20,C)});
-    p.box(726,b+18,w-750,84,.3,.05);p.text('Your local time',742,b+46,18,C);p.text(clock(),742,b+86,38);
+    p.box(726,b+18,w-750,84,.3,.05);p.text('Your local time'+(zone()?`, ${zone()}`:''),742,b+46,18,C);p.text(clock(),742,b+86,38);
     p.line(24,h-104,w-24,h-104,.25);for(let i=0;i<120;i++){const v=Math.abs(Math.sin(i*.31+t*1.4)*Math.sin(i*.07-t*.6));p.fill(24+i*8.15,h-40-v*46,4,v*46+3,G+(.2+v*.45)+')')}},
   career(p,t){const {w,h}=p,now=today();base(p,'Experience and education','CAREER.EXE');const X=y=>40+(y-2014)/14*(w-80);
     for(let y=2014;y<=2027;y++){p.line(X(y),84,X(y),h-52,y%2?.08:.18);p.text(y,X(y)+4,h-28,17,C)}

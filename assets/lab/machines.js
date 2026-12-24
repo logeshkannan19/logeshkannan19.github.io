@@ -1,37 +1,5 @@
-/* Motorcycles, robot arms, the engineering bench, the research glass and the vault: all modelled here from simple shapes. */
-import {THREE,V,D,M,Batch,loft,lathe,rand,mix} from './kit.js';
-export function wheel(b,mat,x,y,z,r=.33,t=.058){
-  b.add(M.rubber,new THREE.TorusGeometry(r-t,t,16,56),x,y,z).add(mat,new THREE.TorusGeometry(r-t*1.85,.016,10,56),x,y,z,0,0,0,[1,1,2]).cyl(mat,.034,.034,.13,x,y,z,90*D).cyl(M.steelDark,.05,.05,.03,x,y,z+.05,90*D);
-  for(let i=0;i<36;i++){const a=i*10*D,s=i%2?1:-1,k=(i%4<2?.32:-.32),R=r-t*1.9;b.bar(M.chrome,[x+Math.cos(a+k)*.034,y+Math.sin(a+k)*.034,z+s*.045],[x+Math.cos(a)*R,y+Math.sin(a)*R,z],.0022,5)}
-  b.add(M.steelDark,new THREE.RingGeometry(.075,.145,40),x,y,z+.062).add(M.steelDark,new THREE.RingGeometry(.075,.145,40),x,y,z+.061,0,180*D);
-}
-/* A long, low V-twin. Length runs along x, front wheel forward. */
-export function motorcycle(paint=M.gloss,long=0){
-  const g=new THREE.Group(),b=new Batch(),fx=.86+long,rx=-.68,R=.335;
-  wheel(b,M.chrome,fx,R,0,R,.052);wheel(b,M.chrome,rx,R-.01,0,R-.01,.078);
-  const hx=.45+long*.5,hy=.93;
-  for(const s of [-1,1]){b.bar(M.chrome,[fx,R,s*.085],[hx-.035,hy+.05,s*.085],.021).bar(M.steelDark,[fx,R,s*.085],[mix(fx,hx,.42),mix(R,hy,.42),s*.085],.029);b.tube(M.black,[[hx-.02,hy-.02,s*.03],[.2,.66,s*.11],[.18,.3,s*.13],[-.3,.27,s*.13],[-.52,.38,s*.12]],.017);b.bar(M.black,[-.3,.62,s*.11],[rx+.02,R+.02,s*.13],.018).bar(M.black,[-.36,.3,s*.12],[rx,R,s*.13],.02);
-    b.bar(M.chrome,[-.42,.66,s*.14],[rx+.02,R+.06,s*.15],.012);for(let i=0;i<11;i++)b.add(M.chrome,new THREE.TorusGeometry(.027,.0052,6,16),mix(-.44,rx+.04,i/10),mix(.62,R+.12,i/10),s*.145,0,90*D,50*D)}
-  b.box(M.steelDark,.05,.035,.24,hx-.03,hy+.05,0,0,.01).box(M.steelDark,.05,.035,.24,mix(fx,hx,.72),mix(R,hy,.72),0,0,.01,0,0);
-  b.tube(M.black,[[hx,hy,0],[.1,.84,0],[-.3,.62,0],[-.5,.58,0]],.021).tube(M.black,[[hx,hy-.08,0],[.28,.5,0],[.22,.3,0]],.02);
-  b.tube(M.chrome,[[hx-.2,hy+.15,-.42],[hx-.1,hy+.2,-.3],[hx-.03,hy+.1,-.1],[hx-.03,hy+.1,.1],[hx-.1,hy+.2,.3],[hx-.2,hy+.15,.42]],.0125);for(const s of [-1,1])b.bar(M.rubber,[hx-.17,hy+.165,s*.38],[hx-.24,hy+.13,s*.5],.0185).bar(M.chrome,[hx-.12,hy+.2,s*.33],[hx-.2,hy+.18,s*.5],.0045);
-  /* headlamp */
-  b.add(M.chrome,lathe([[0,-.09],[.05,-.085],[.088,-.03],[.094,.03],[.088,.04],[.08,.03]]),hx+.12,hy-.02,0,0,0,-90*D).add(M.cool,new THREE.CircleGeometry(.079,32),hx+.146,hy-.02,0,0,90*D);
-  /* tank, seat, mudguards */
-  const side=(secs,o)=>{const q=loft(secs,o);q.rotateZ(-90*D);return q};
-  b.add(paint,side([[-.27,.02,.03,2.2,0],[-.22,.055,.075,2.3,-.0],[-.08,.092,.125,2.5,-.012],[.08,.098,.13,2.5,-.012],[.2,.075,.1,2.3,-.03],[.27,.03,.04,2.2,-.05]],{n:36,steps:8}),.13,.83,0,0,0,-7*D);
-  b.cyl(M.chrome,.028,.028,.012,.16,.925,0);
-  b.add(M.leather,side([[-.3,.02,.05,2.6,-.03],[-.24,.045,.1,2.8,-.03],[-.1,.04,.125,3,0],[.06,.035,.1,3,.004],[.17,.025,.06,2.6,-.02]],{n:30}),-.32,.715,0,0,0,4*D);
-  const guard=(cx,cy,r,a0,a1,w)=>{const q=new THREE.TorusGeometry(r,w,10,40,(a1-a0)*D);b.add(paint,q,cx,cy,0,0,0,a0*D,[1,1,1.5])};
-  guard(rx,R-.01,R+.005,28,172,.05);guard(fx,R,R+.012,62,142,.035);b.box(M.ember,.02,.035,.09,rx-.365,R+.17,0,0,.006);
-  /* engine: two finned cylinders in a V on a rounded case */
-  b.add(M.steelDark,side([[-.17,.05,.09,3],[-.13,.115,.125,3.4],[.13,.115,.125,3.4],[.17,.05,.09,3]]),-.02,.33,0);b.cyl(M.chrome,.1,.1,.27,.02,.33,0,90*D).cyl(M.chrome,.075,.08,.29,-.17,.34,0,90*D);
-  for(const s of [-1,1]){const a=s*23*D,dx=Math.sin(a),dy=Math.cos(a);for(let i=0;i<13;i++){const t=.12+i*.0185,k=i>9?.94:1;b.add(i%2?M.iron:M.steelDark,new THREE.CylinderGeometry(.083*k,.083*k,.009,28),.03-dx*-t*1,.33+dy*t,0,0,0,-a)}b.add(M.chrome,lathe([[0,.05],[.05,.045],[.08,.02],[.084,0]]),.03+dx*.36,.33+dy*.36,0,0,0,-a).cyl(M.iron,.058,.058,.26,.03+dx*.23,.33+dy*.23,0,0,0,-a);
-    b.tube(M.copper,[[.03+dx*.33,.33+dy*.31,.07],[.14+dx*.33,.53,.15],[.13,.32,.19],[-.1,.23,.2],[-.4,s>0?.27:.2,.2]],.021)
-     .add(M.chrome,lathe([[0,0],[.022,0],[.036,.06],[.036,.46],[.028,.5],[.02,.5]]),-.38,s>0?.27:.2,.2,0,0,90*D+s*2*D)}
-  b.add(M.chrome,lathe([[0,.05],[.06,.045],[.085,.02],[.088,0]]),.05,.52,.09,90*D).box(M.iron,.2,.14,.17,-.27,.45,0,0,.02).bar(M.steelDark,[.2,.24,-.24],[.2,.24,.24],.012).bar(M.rubber,[.2,.24,.17],[.2,.24,.29],.019).bar(M.rubber,[.2,.24,-.29],[.2,.24,-.17],.019).bar(M.steelDark,[-.25,.24,-.14],[-.32,.02,-.27],.01);
-  b.build(g); return g}
-
+/* Robot arms, the engineering bench, the research glass and the vault: all modelled here from simple shapes. */
+import {THREE,D,M,Batch,loft,rand} from './kit.js';
 /* Six-joint workshop arm */
 export function robot(scale=1,col=M.iron){
   const root=new THREE.Group(),J=[],grp=(p,x,y,z)=>{const o=new THREE.Group();o.position.set(x,y,z);p.add(o);J.push(o);return o};root.scale.setScalar(scale);

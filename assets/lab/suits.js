@@ -1,5 +1,6 @@
 /* Six suits of armor in lit glass bays, one for each project. Every suit is an original design, sculpted for this site: half a body is stored and the other half mirrored. */
 import {THREE,V,D,M,Batch,decal,glow,paint,rand} from './kit.js';
+import {mark} from '../os/core.js';
 /* Surroundings for the cars: long soft lamps in a dark hall */
 export const strips=(r,gain=1,size=512)=>{const s=new THREE.Scene(),add=(c,w,h,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(...c).multiplyScalar(gain),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
   s.background=new THREE.Color(.012,.016,.018);add([15,18,19],.5,7,-3.2,0,2.2);add([15,18,19],.5,7,3.2,0,2.2);add([5,6,6.6],.3,6,-3,0,-2.4);add([5,6,6.6],.3,6,3,0,-2.4);add([4,4.6,5],3,.5,0,4,1.5);add([1.4,1.7,1.8],3,1.4,0,-3,2);add([.9,.7,.5],3,2,1,1.2,5);add([.16,.2,.22],7,3,0,0,-5);
@@ -84,7 +85,7 @@ export function suits(scene,renderer,list,{R=10.3,from=17,step=10.2,cz=-4.4}={})
     const mat=plate(FINISH[p.id],i*1.37,shared),man=new THREE.Group();man.position.set(0,.222,-.1);man.scale.setScalar(1.16);const half=[1,-1].map(s=>{const o=new THREE.Mesh(new THREE.BufferGeometry(),mat);o.scale.x=s;o.castShadow=o.receiveShadow=true;o.visible=false;man.add(o);return o});g.add(man);
     /* wash of light down the back wall and on the floor in front */
     const f1=decal(glow,0x9fdbe6,2.3,3,.09);f1.position.set(0,1.5,-.54);const f2=decal(glow,0xbfeaf2,2.6,2.1,.16);f2.rotation.x=-90*D;f2.position.set(0,.012,1.05);g.add(f1,f2);
-    const t=paint(512,96,(c,W,H)=>{c.clearRect(0,0,W,H);c.fillStyle='#d9f4f8';c.font='600 52px "Saira Condensed","Arial Narrow",sans-serif';c.textAlign='center';c.textBaseline='middle';try{c.letterSpacing='6px'}catch{}c.fillText(p.name.toUpperCase(),W/2,H/2)},{text:true}),sign=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.262),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));sign.position.set(0,2.76,.531);g.add(sign);
+    const t=paint(512,96,(c,W,H)=>{c.clearRect(0,0,W,H);c.fillStyle='#d9f4f8';c.font='600 52px "Saira Condensed","Arial Narrow",sans-serif';c.textAlign='center';c.textBaseline='middle';try{c.letterSpacing='6px'}catch{}c.fillText(mark(p.id),W/2,H/2)},{text:true}),sign=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.262),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));sign.position.set(0,2.76,.531);g.add(sign);
     all.push({id:p.id,group:g,man,mats:{a:mat,b:mat},half,geo:[null,null],use:-1,on:0})});
   const show=(s,k)=>{if(s.use===k||!s.geo[k])return;s.use=k;for(const o of s.half){o.geometry=s.geo[k];o.visible=true}};
   return {group:root,all,shared,

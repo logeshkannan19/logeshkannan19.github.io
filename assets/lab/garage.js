@@ -1,36 +1,37 @@
-/* The car collection: a one-seat racer, a long coupe and a wedge show car. All three are original designs, sculpted for this site: half a car is stored and the other half mirrored. */
-import {THREE,V,D,M,Batch,decal,paint} from './kit.js';
-import {plate,unpack} from './suits.js';
-const C=(r,g,b)=>new THREE.Color(r,g,b),RUB=C(.013,.013,.014),PAD=C(.012,.012,.013);
-/* parts: body, second metal, leather, bright metal, light, dark glass, extra, rubber. f = [metal, roughness, worn edges, dirt] */
-const PAINT={
-  racer:{c:[C(.60,.605,.61),C(.050,.052,.055),C(.080,.034,.016),C(.56,.56,.56),,C(.02,.025,.03),C(.30,.22,.16),RUB],a:[1,.30,.35,.35],b:[.8,.45,.5,.5],x:[.22,.75,0],f:{2:[0,.48,0,.3],3:[1,.17,.1,.4],6:[1,.36,.2,.5],7:[0,.72,0,.35]}},
-  coupe:{c:[C(.0045,.0085,.0165),PAD,C(.09,.05,.03),C(.62,.62,.62),,C(.008,.010,.012),C(.70,.71,.72),RUB],a:[.35,.34,0,.06],b:[.3,.5,0,.2],x:[0,.06,0],coat:1,flake:.5,f:{3:[1,.07,0,.12],5:[0,.04,0,.05],6:[.85,.13,0,.1],7:[0,.70,0,.3]}},
-  wedge:{c:[C(.245,.205,.155),PAD,C(.05,.035,.025),C(.58,.58,.58),,C(.007,.009,.011),C(.42,.43,.44),RUB],a:[.85,.36,0,.08],b:[.1,.52,0,.2],x:[0,.08,0],coat:1,flake:1,f:{3:[1,.13,0,.15],5:[0,.04,0,.05],6:[1,.25,0,.15],7:[0,.70,0,.3]}}};
-/* centre x, z, turn, and half length and half width on the floor */
-export const BAYS=[{id:'black',x:6.65,z:-8.35,ry:-58,l:2.3,w:.98},{id:'coupe',x:6.7,z:-11.25,ry:-58,l:2.5,w:.93},{id:'racer',x:6.55,z:-13.95,ry:-58,l:2.0,w:.80},{id:'wedge',x:7.0,z:-1.55,ry:-30,l:2.15,w:.95}];
+/* The vehicles: one straight row of cars along the window wall, each under its own lamp, the last one under its cloth, and two motorcycles on the workshop floor. Lamps, floor lines and places belong to the hall, the vehicles come from fleet.js. */
+import {THREE,V,D,M,Batch} from './kit.js';
+import {vehicle,fleet,ORDER} from './fleet.js';
+const C=(r,g,b)=>new THREE.Color(r,g,b);
+/* centre x, z and turn of each lit place on the floor */
+export const BAYS=[0,1,2,3,4,5].map(i=>({x:6.65,z:-14+i*3.1,ry:-58}));
+/* who stands where. n: how far the nose reaches ahead of the middle, so that every nose stops at the same line */
+const NOSE=2.38,STAND={g63:{...BAYS[0],n:2.34},svj:{...BAYS[1],n:2.60},f812:{...BAYS[2],n:2.36},bmw:{...BAYS[3],n:2.30,near:1},bent:{...BAYS[4],n:2.36,near:1},must:{...BAYS[5],n:2.39,near:1},super:{x:-5.45,z:-4.6,ry:84,bike:1},street:{x:-3.8,z:-6.05,ry:84,bike:1}};
+for(const b of Object.values(STAND))if(b.n){const v=NOSE-b.n;b.x+=v*Math.sin(b.ry*D);b.z+=v*Math.cos(b.ry*D)}
 
-export function garage(scene,renderer,shared){
-  const all=[],set=[],q=new Batch(),tube=new THREE.MeshBasicMaterial({color:C(3.6,3.95,4.1)}),line=new THREE.MeshStandardMaterial({color:0x8d8f8c,roughness:.8,transparent:true,opacity:.34,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}),
-    shade=paint(256,512,(x,w,h)=>{x.clearRect(0,0,w,h);x.filter='blur(20px)';x.fillStyle='#000';x.fillRect(w*.2,h*.12,w*.6,h*.76);x.filter='blur(8px)';x.globalAlpha=.55;x.fillRect(w*.23,h*.14,w*.54,h*.72)});
-  for(const b of BAYS){const s=Math.sin(b.ry*D),c=Math.cos(b.ry*D),at=(u,v)=>[b.x+v*s+u*c,b.z+v*c-u*s];
-    const sh=new THREE.Mesh(new THREE.PlaneGeometry(b.w*2/.6,b.l*2/.76),new THREE.MeshBasicMaterial({map:shade,color:0,transparent:true,opacity:.62,depthWrite:false}));sh.rotation.order='YXZ';sh.rotation.set(-90*D,b.ry*D,0);sh.position.set(b.x,.006,b.z);scene.add(sh);set.push(sh);
-    {/* lamp over the car, hung from the ceiling */const k=b.id==='wedge'?1:.1,[x,z]=at(.15,k);q.box(M.iron,.16,.07,4.3,x,3.93,z,b.ry*D,.01).box(tube,.085,.02,4.2,x,3.885,z,b.ry*D);for(const v of [-1.7,1.7]){const [px,pz]=at(.15,v+k);q.bar(M.iron,[px,3.95,pz],[px,5.7,pz],.007)}}
-    for(const u of b.id==='wedge'?[]:[-1.42,1.42]){if(u>0&&b.id!=='black')continue;const [x,z]=at(u,.1),m=new THREE.Mesh(new THREE.PlaneGeometry(.055,4.9),line);m.rotation.order='YXZ';m.rotation.set(-90*D,b.ry*D,0);m.position.set(x,.005,z);m.receiveShadow=true;scene.add(m);set.push(m)}
-    if(!PAINT[b.id])continue;
-    const mat=plate(PAINT[b.id],b.x*3.1,shared),man=new THREE.Group();man.position.set(b.x,0,b.z);man.rotation.y=b.ry*D;scene.add(man);
-    const half=[1,-1].map(k=>{const o=new THREE.Mesh(new THREE.BufferGeometry(),mat);o.scale.x=k;o.castShadow=o.receiveShadow=true;o.visible=false;man.add(o);return o});all.push({id:b.id,b,man,mat,half,geo:[null,null],use:-1})}
+export function garage(scene,renderer,load){
+  const all=[],set=[],q=new Batch(),tube=new THREE.MeshBasicMaterial({color:C(3.6,3.95,4.1)}),line=new THREE.MeshStandardMaterial({color:0x8d8f8c,roughness:.8,transparent:true,opacity:.34,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+  BAYS.forEach((b,i)=>{const s=Math.sin(b.ry*D),c=Math.cos(b.ry*D),at=(u,v)=>[b.x+v*s+u*c,b.z+v*c-u*s];
+    {/* lamp over the car, hung from the ceiling */const k=.8,[x,z]=at(0,k);q.box(M.iron,.16,.07,4.3,x,3.93,z,b.ry*D,.01).box(tube,.085,.02,4.2,x,3.885,z,b.ry*D);for(const v of [-1.7,1.7]){const [px,pz]=at(0,v+k);q.bar(M.iron,[px,3.95,pz],[px,5.7,pz],.007)}}
+    for(const u of i?[1.55]:[-1.55,1.55]){const [x,z]=at(0,.1),m=new THREE.Mesh(new THREE.PlaneGeometry(.055,4.9),line);m.rotation.order='YXZ';m.rotation.set(-90*D,b.ry*D,0);m.position.set(x,.005,z+u);m.receiveShadow=true;scene.add(m);set.push(m)}});
   const rig=new THREE.Group();q.build(rig);scene.add(rig);set.push(rig);
-  const order=['racer','coupe','wedge'],show=(s,k)=>{if(s.use===k||!s.geo[k])return;s.use=k;for(const o of s.half){o.geometry=s.geo[k];o.visible=true}},fix=g=>{g.boundingSphere=new THREE.Sphere(V(0,.6,0),2.8);g.boundingBox=new THREE.Box3(V(-1,0,-2.6),V(1,1.5,2.6));return g};
+  for(const id of ORDER){const b=STAND[id],v=vehicle(id,renderer),man=new THREE.Group();man.position.set(b.x,0,b.z);man.rotation.y=b.ry*D;man.add(v.group);scene.add(man);v.dim(1);
+    /* an empty shape in every finish, so that the shaders are ready before the models are */
+    const stub=v.mats.map(m=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([],3));const o=new THREE.Mesh(g,m);o.visible=false;o.receiveShadow=!m.transparent;man.add(o);return o});
+    if(b.bike){/* a stand under the rear wheel */const s=new Batch(),z=-.75;for(const k of [-1,1])s.bar(M.steelDark,[k*.155,.30,z+.02],[k*.185,.045,z-.10],.013).bar(M.steelDark,[k*.185,.045,z-.10],[k*.165,.10,z-.46],.013).cyl(M.rubber,.036,.036,.026,k*.205,.038,z-.09,0,0,0,24).bar(M.steelDark,[k*.105,.30,z+.02],[k*.165,.30,z+.02],.011);s.bar(M.steelDark,[-.165,.10,z-.46],[.165,.10,z-.46],.013).bar(M.steelDark,[-.18,.075,z-.24],[.18,.075,z-.24],.011).bar(M.rubber,[-.06,.10,z-.46],[.06,.10,z-.46],.019);s.build(man)}
+    all.push({id,b,man,v,stub,ask:null})}
   return {all,set,
-    quick(b){let at=0;for(const id of order){const s=all.find(o=>o.id===id),n=new DataView(b).getUint32(at,true);s.geo[1]=fix(unpack(b.slice(at+4,at+4+n)).g);show(s,1);at+=4+n}},
-    fine(id,b){all.find(q=>q.id===id).geo[0]=fix(unpack(b).g)},
-    near(cam,r){let c=false;for(const s of all){const d=Math.hypot(cam.position.x-s.b.x,cam.position.z-s.b.z),k=s.geo[0]&&d<(s.use===0?r+.4:r)?0:1;if(k!==s.use){show(s,k);c=true}}return c},
+    /* the light models of all of them, from one file */
+    quick(b){fleet(b).forEach((x,i)=>{const s=all[i];s.v.lite(x);s.v.place();s.stub.forEach(o=>{s.man.remove(o);o.geometry.dispose()})})},
+    /* a full model is only fetched when the visitor comes close to it */
+    near(cam,r){let c=false;for(const s of all){const d=Math.hypot(cam.position.x-s.b.x,cam.position.z-s.b.z),k=d<(s.v.level===0?r+.4:r)?0:1;if(!k&&!s.v.full&&!s.ask)s.ask=load(`v-${s.id}.bin`).then(b=>s.v.fine(b)).catch(()=>{});if(k===1||s.v.full){if(k!==s.v.level){s.v.show(k);c=true}}}return c},
+    /* the floor mirrors the light models */
+    mirror(on){for(const s of all)if(on){s.was=s.v.level;s.v.show(1)}else s.v.show(s.was)},
     light(v){tube.color.setRGB(3.6*v,3.95*v,4.1*v)},
-    /* one photograph of the hall, taken where the cars stand and without them: that is what the paint mirrors */
-    stand(t){for(const s of all)s.mat.envMap=t},
-    reflect(others,hide=[],size=512){const off=[...hide,...others,...all.map(s=>s.man)].filter(o=>o.visible);off.forEach(o=>o.visible=false);
+    /* one photograph of the hall, taken where the vehicles stand and without them: that is what the paint mirrors. The windows count as plain daylight in it, so that black stays black and grey stays grey */
+    stand(t){for(const s of all)s.v.env(t,0)},
+    reflect(hide,size,blind){const warm=blind.color.clone();blind.color.setRGB(.60,.80,1.62);const off=[...hide,...all.map(s=>s.man)].filter(o=>o.visible);off.forEach(o=>o.visible=false);
       const shoot=(o,cards)=>{const soft=cards.map(([c,w,h,x,y,z])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:C(...c),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(o);scene.add(m);return m}),rt=new THREE.WebGLCubeRenderTarget(size,{type:THREE.HalfFloatType}),cc=new THREE.CubeCamera(.1,40,rt);
         cc.position.copy(o);scene.add(cc);cc.update(renderer,scene);scene.remove(cc);const pm=new THREE.PMREMGenerator(renderer),env=pm.fromCubemap(rt.texture).texture;pm.dispose();rt.dispose();soft.forEach(m=>{scene.remove(m);m.geometry.dispose();m.material.dispose()});return env};
-      tube.color.multiplyScalar(2.2);const env=shoot(V(5.6,.85,-10.6),[[[.62,.67,.70],7,1.5,-1.8,2.3,-10.5],[[.30,.29,.27],3.4,1.6,1.5,2.4,-4.5],[[.07,.08,.085],8,5,5.6,5.3,-10.6]]),near=shoot(V(6.2,.85,-.4),[[[.55,.58,.60],5,1.6,3.2,2.3,5.2],[[.10,.11,.12],5,4,6.2,5.2,.6]]);tube.color.multiplyScalar(1/2.2);
-      off.forEach(o=>o.visible=true);for(const s of all){s.mat.envMap=s.id==='wedge'?near:env}return env}}}
+      /* the row is long, so its two halves get a photograph each, with the same soft lamps in front of the cars */tube.color.multiplyScalar(2.2);const half=z=>shoot(V(5.6,.85,z),[[[.80,.85,.89],7,1.5,-1.8,2.3,z+.6],[[.50,.51,.51],3.6,1.5,1.7,2.4,z+5.6],[[.34,.355,.365],6,.9,.8,.62,z+3.4],[[.10,.11,.115],8,5,5.6,5.3,z]]),row=half(-10.6),near=half(-2.4);tube.color.multiplyScalar(1/2.2);
+      const shop=shoot(V(-4.6,.75,-5.2),[[[.85,.88,.90],5,1.3,-1.2,2.2,-3.4],[[.45,.46,.47],3.2,1.6,-3.2,2.1,-9.2]]);
+      blind.color.copy(warm);off.forEach(o=>o.visible=true);for(const s of all)s.v.env(s.b.bike?shop:s.b.near?near:row,0)}}}

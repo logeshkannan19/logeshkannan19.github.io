@@ -1,4 +1,4 @@
-/* Everything made of light: the assistant's core, the scanned car, the floor grid and the dust. */
+/* Everything made of light: the assistant's core, the floor grid and the dust.. */
 import {THREE,V,D,M,Batch,glow,sprite,decal,rand,paint,mix,clamp} from './kit.js';
 const head='uniform float t,on;uniform vec3 c;varying vec3 vP,vN,vL;varying vec2 vUv;';
 export const holoMat=(o={})=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{t:{value:0},on:{value:1},scan:{value:0},c:{value:new THREE.Color(.16,.8,.95)},len:{value:new THREE.Vector2(-2.4,2.4)},body:{value:.06},gain:{value:1.05}},...o,
@@ -8,20 +8,7 @@ vec3 col=c*(body+f*gain)*ln;gl_FragColor=vec4(col*on,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`});
-/* lines that brighten where the scanning plane passes */
-const lineMat=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{on:{value:1},s:{value:-3},c:{value:new THREE.Color(.2,.9,1.05)}},vertexShader:'varying float z;void main(){z=position.z;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float on,s;uniform vec3 c;varying float z;void main(){float b=exp(-abs(z-s)*3.2);gl_FragColor=vec4(c*(.2+b*1.25)*on,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
-
-export function holoCar(scene,car,{x=4.35,z=-3.6,ry=-38}={}){
-  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry*D;scene.add(g);const b=new Batch();
-  const plate=new THREE.MeshStandardMaterial({color:0x111416,metalness:.6,roughness:.5});b.cyl(M.iron,2.62,2.7,.07,0,.035,0,0,0,0,96).cyl(plate,2.5,2.5,.02,0,.076,0,0,0,0,96);for(let i=0;i<72;i++)b.box(i%6?M.steelDark:M.cyan,.012,.006,i%6?.07:.14,Math.sin(i*5*D)*2.34,.088,Math.cos(i*5*D)*2.34,i*5*D);b.add(M.cyan,new THREE.TorusGeometry(2.6,.008,6,128),0,.072,0,90*D);b.build(g);
-  const turn=new THREE.Group();turn.position.y=.14;g.add(turn);const mats=[holoMat()],lm=lineMat();mats[0].uniforms.body.value=.03;mats[0].uniforms.gain.value=.42;const deep=new THREE.MeshBasicMaterial({colorWrite:false,transparent:true,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:3});
-  const beam=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.55,2,64,1,true),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{on:{value:1}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float on;varying vec2 u;void main(){gl_FragColor=vec4(vec3(.05,.3,.36)*pow(max(0.,1.-u.y),2.6)*.2*on,1.);}'}));beam.position.y=1.08;g.add(beam);
-  const plane=decal(paint(256,128,(c,w,h)=>{const q=c.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(120,240,255,0)');q.addColorStop(1,'rgba(120,240,255,.5)');c.fillStyle=q;c.fillRect(0,0,w,h);c.strokeStyle='rgba(180,250,255,.8)';c.lineWidth=2;for(let i=0;i<=16;i++){c.globalAlpha=.25;c.beginPath();c.moveTo(i*16,0);c.lineTo(i*16,h);c.stroke()}}),0x66e6ff,2.5,1.35,.16);plane.position.y=.68;turn.add(plane);
-  const fill=l=>{l.forEach(m=>{for(const [q,r] of [[deep,3],[mats[0],4]]){if(r===3&&/Glass/.test(m.material.name))continue;const o=new THREE.Mesh(m.geometry,q);o.applyMatrix4(m.userData.flat);o.renderOrder=r;turn.add(o)}})};
-  if(car)fill(car);
-  return {group:g,turn,fill,lines(geo){const l=new THREE.LineSegments(geo,lm);l.renderOrder=5;turn.add(l)},set(on,t){mats[0].uniforms.on.value=lm.uniforms.on.value=beam.material.uniforms.on.value=on;mats[0].uniforms.t.value=t;const s=Math.sin(t*.42)*2.5;lm.uniforms.s.value=s;plane.position.z=s;plane.material.opacity=.16*on}}
-}
-/* E.D.I.T.H.: nested rings, a pulsing heart, a shell of points and a live waveform */
+/* JARVIS: nested rings, a pulsing heart, a shell of points and a live waveform */
 export function core(scene,x=0,y=1.6,z=-.62){
   const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(1.16);scene.add(g);const add=(o,p=g)=>(p.add(o),o),mat=(o=1,c=0x4fe3f5)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),rings=[];
   const ring=(r,w,n,gap,o,rx,rz,v)=>{const h=new THREE.Group();h.rotation.set(rx,0,rz);const m=mat(o),parts=[];for(let i=0;i<n;i++){parts.push(new THREE.Mesh(new THREE.RingGeometry(r,r+w,Math.ceil(90/n),1,i/n*Math.PI*2,(1-gap)/n*Math.PI*2),m))}const s=new THREE.Group();s.add(...parts);h.add(s);g.add(h);rings.push({s,v,m,o});return s};
