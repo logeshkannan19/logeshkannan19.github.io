@@ -42,7 +42,9 @@ export function loft(secs,{n=30,steps=5,cap=true,front=0}={}){
 export const lathe=(pts,n=32)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),n);
 
 /* Painted textures */
-export function paint(w,h,draw,{repeat,srgb=true}={}){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=8;if(repeat){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...repeat)}return t}
+/* pictures with lettering are drawn again if the typeface arrives late */
+export const lettered=[];
+export function paint(w,h,draw,{repeat,srgb=true,text}={}){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=8;if(repeat){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...repeat)}if(text)lettered.push(()=>{draw(c.getContext('2d'),w,h);t.needsUpdate=true});return t}
 const brushed=(w,h,lo,hi)=>paint(w,h,(x)=>{x.fillStyle=`rgb(0,${(lo+hi)/2|0},255)`;x.fillRect(0,0,w,h);for(let i=0;i<h*5;i++){const v=lo+rand()*(hi-lo)|0;x.fillStyle=`rgba(0,${v},255,.35)`;x.fillRect(rand()*w-w*.3,rand()*h,w*(.2+rand()*.8),1)}for(let i=0;i<26;i++){x.strokeStyle=`rgba(0,${hi+30|0},255,.25)`;x.lineWidth=.6;x.beginPath();const a=rand()*w,b=rand()*h;x.moveTo(a,b);x.quadraticCurveTo(a+rand()*120-60,b+rand()*50-25,a+rand()*180-90,b+rand()*60-30);x.stroke()}},{repeat:[1,1],srgb:false});
 export const glow=paint(128,128,(x)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.18,'rgba(255,255,255,.55)');g.addColorStop(.5,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)});
 /* The fan of light a lamp throws up a wall */
