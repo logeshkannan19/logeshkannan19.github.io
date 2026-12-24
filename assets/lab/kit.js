@@ -20,8 +20,8 @@ export class Batch{
   tube(mat,pts,r,n=8,seg=0,closed=false){const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p)),closed,'catmullrom',.4);return this.add(mat,new THREE.TubeGeometry(c,seg||pts.length*8,r,n,closed))}
   bar(mat,a,b,r,n=10){const p=V(...a),q=V(...b),d=q.clone().sub(p),L=d.length(),g=new THREE.CylinderGeometry(r,r,L,n);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));const c=p.add(q).multiplyScalar(.5);return this.add(mat,g,c.x,c.y,c.z)}
   beam(mat,a,b,w,h){const p=V(...a),q=V(...b),L=p.distanceTo(q),g=new THREE.BoxGeometry(w,h,L),o=new THREE.Object3D();o.position.copy(p).add(q).multiplyScalar(.5);o.lookAt(q);o.updateMatrix();g.applyMatrix4(o.matrix);return this.add(mat,g)}
-  build(parent,{cast=true,receive=true}={}){
-    for(const [mat,list] of this.sets){const g=mergeGeometries(list);list.forEach(x=>x.dispose());const m=new THREE.Mesh(g,mat);m.castShadow=cast&&!mat.transparent&&!mat.isMeshBasicMaterial;m.receiveShadow=receive&&!mat.isMeshBasicMaterial;parent.add(m)}
+  build(parent,{cast=true,receive=true,lamps}={}){
+    for(let [mat,list] of this.sets){if(lamps&&mat.isMeshStandardMaterial)mat=lamps.on(mat);const g=mergeGeometries(list);list.forEach(x=>x.dispose());const m=new THREE.Mesh(g,mat);m.castShadow=cast&&!mat.transparent&&!mat.isMeshBasicMaterial;m.receiveShadow=receive&&!mat.isMeshBasicMaterial;parent.add(m)}
     this.sets.clear(); return parent}
 }
 /* Texture coordinates taken from the real size of the wall, so concrete never stretches */
@@ -64,6 +64,15 @@ float c=wA.r*.65+wB.r*.35;wD=clamp(smoothstep(.45,1.,n.y)*(.30+.9*c)*(.6+wB.b*1.
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(wA.r*.6+wB.r*.4-.5)*2.*wK.x+(wA.g*.5+wB.g)*wK.y+wD*.32,.05,1.);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=1.-wD*.6;')}
 /* how much of it: smudges, scratches, dust, change of tone */
 export const wear=(m,...k)=>{m.userData.wear=k;m.onBeforeCompile=worn;return m};
+
+/* Lamps that only light what stands next to them, worked out inside the materials of those things, so they cost nothing anywhere else. at: places in the hall, c: their light. on(material) gives the lit twin of a material */
+export const lamps=(at,c)=>{const k={value:1},P={value:at.map(p=>V(...p))},K={value:at.map((_,i)=>V(...(Array.isArray(c[0])?c[i]:c)))},seen=new Map(),n=at.length;
+  return {k,at:P.value,c:K.value,on(m){let q=seen.get(m);if(q)return q;const ud=m.userData;m.userData={};q=m.clone();m.userData=ud;const old=m.onBeforeCompile,key=m.customProgramCacheKey();q.userData={...m.userData};q.onBeforeCompile=function(s,r){old.call(this,s,r);Object.assign(s.uniforms,{nK:k,nL:P,nC:K});
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 nW;').replace('#include <project_vertex>','#include <project_vertex>\nnW=(modelMatrix*vec4(transformed,1.)).xyz;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 nW;uniform float nK;uniform vec3 nL[${n}],nC[${n}];`).replace('#include <opaque_fragment>',`{vec3 w=inverseTransformDirection(normal,viewMatrix),v=normalize(cameraPosition-nW);float r=max(roughnessFactor,.12),a=r*r*r*r;vec3 F=mix(vec3(.04),diffuseColor.rgb,metalnessFactor),q=vec3(0.);
+for(int i=0;i<${n};i++){vec3 l=nL[i]-nW;float d=dot(l,l);l*=inversesqrt(d);float nl=max(dot(w,l),0.);vec3 h=normalize(l+v);float nh=max(dot(w,h),0.),lh=max(dot(l,h),.1),D=a/(3.1416*pow(nh*nh*(a-1.)+1.,2.));q+=(diffuseColor.rgb*(1.-metalnessFactor)*.318+F*min(D/(4.*lh*lh*(r+.5)),1.6))*nl*nC[i]/max(d,.03);}outgoingLight+=q*nK;}
+#include <opaque_fragment>`)};
+    q.customProgramCacheKey=()=>'lamps'+n+key;seen.set(m,q);return q}}};
 
 const load=new THREE.TextureLoader(), tex=(f,srgb)=>{const t=load.load(new URL('../textures/'+f+'.jpg',import.meta.url).href);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
 const std=o=>new THREE.MeshStandardMaterial(o), phy=o=>new THREE.MeshPhysicalMaterial(o), led=(r,g,b)=>new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b)});
