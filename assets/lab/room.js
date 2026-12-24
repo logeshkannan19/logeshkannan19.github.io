@@ -55,10 +55,10 @@ export function room(scene){
   const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(dots,3));const run=new THREE.Points(pg,new THREE.PointsMaterial({map:glow,color:0xcfe6ea,size:.19,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.55}));g.add(run);
   /* wall signs, electric cabinets, fire door */
   b.box(M.steelDark,.9,1.5,.22,-6.2,1.35,z1+.1,0,.02).box(K,.04,.3,.04,-5.86,1.35,z1+.24).box(M.steelDark,.6,.9,.18,6.9,1.6,z1+.1,0,.02).box(M.cyan,.16,.02,.01,6.9,1.92,z1+.2);
-  /* wall behind the desk: cast panels, a steel door and a service strip */
-  for(let i=0;i<7;i++){const w=(x1-x0)/7;b.box(W,w-.02,h,.3,x0+w*(i+.5),h/2,z0+.15)}
-  b.box(M.steelDark,2.3,2.5,.1,1,1.25,z0-.04,0,.015).box(K,.03,2.4,.03,1,1.25,z0-.1).box(K,2.6,.14,.2,1,2.58,z0-.06).box(M.ceil,1.2,.03,.05,1,2.49,z0-.12).box(M.cyan,.1,.16,.02,2.45,1.35,z0-.02);
-  for(const s of [-1,1])b.bar(M.chrome,[1+s*.12,1,z0-.13],[1+s*.12,1.5,z0-.13],.014);
+  /* wall behind the desk: cast panels */
+  for(let i=0;i<7;i++){const w=(x1-x0)/7;if(i!==3&&i!==4)b.box(W,w-.02,h,.3,x0+w*(i+.5),h/2,z0+.15)}
+  /* the two panels in the middle leave room for the door behind the seat and for the opening above it. Door, steps and walkway are in stairs.js */
+  for(const [a,c,d,e] of [[-2.104,-.05,0,h],[2.05,3.933,0,h],[-.05,2.05,2.5,3.1],[-.05,.4,3.1,h],[1.6,2.05,3.1,h],[.4,1.6,5.25,h]])b.box(W,c-a,e-d,.3,(a+c)/2,(d+e)/2,z0+.15);
   b.build(g); c.build(roof); return {group:g,roof,run,tun,grz,blind}
 }
 const blind=new THREE.MeshBasicMaterial({map:paint(256,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fff0c8');g.addColorStop(.6,'#f2d9a0');g.addColorStop(1,'#c79c5b');x.fillStyle=g;x.fillRect(0,0,w,h);for(let i=0;i<h;i+=5){x.fillStyle=`rgba(90,60,20,${.05+rand()*.07})`;x.fillRect(0,i,w,1)}x.fillStyle='rgba(60,40,10,.12)';x.fillRect(0,0,w*.34,h)}),color:new THREE.Color(.95,.9,.8),side:THREE.DoubleSide});
