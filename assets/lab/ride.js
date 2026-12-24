@@ -46,7 +46,7 @@ export function ride(scene,R,Cx,lent){
     /* home into its own place in the row, without anybody seeing it go */
     home=()=>{if(back||!car)return false;back=true;box.group.visible=false;car.man.rotation.x=0;if(car.v.nodes.wheel)car.v.nodes.wheel.rotation.z=0;Cx.giveBack(car);return true},
     hidden=(cam,x,z)=>{view.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));ball.center.set(x,.7,z);return !view.intersectsSphere(ball)};
-  const api={st,S0,S1,SEAT,fov:60,hold:null,get on(){return on},get seated(){return on&&st.out===0},get speed(){return speed},
+  const api={rain,st,S0,S1,SEAT,fov:60,hold:null,get on(){return on},get seated(){return on&&st.out===0},get speed(){return speed},
     begin(){if(!on){on=true;car=Cx.lease('bent')}car.v.group.add(box.group);box.group.visible=true;back=false;Object.assign(st,{s:S0,gate:0,out:0,cabin:0});was=S0;speed=pitch=0;path=null;R.yard.visible=rain.mesh.visible=true;R.shut.position.y=0;place()},
     /* everything as it was: car in the row, shutter down */
     end(){if(!on)return false;home();st.cabin=0;back2();on=false;car=null;box.group.visible=false;R.yard.visible=rain.mesh.visible=false;R.shut.position.y=0;return true},

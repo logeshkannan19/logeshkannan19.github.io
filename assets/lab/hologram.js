@@ -3,7 +3,7 @@
 import {THREE,V,clamp,mix,glow} from './kit.js';
 /* where the arm parts from the body, by height */
 const SEAM=[[.60,.235],[.85,.235],[.95,.212],[1.05,.168],[1.12,.160],[1.20,.184],[1.30,.196],[1.45,.190],[1.60,.178]],f=x=>x.toFixed(4);
-const seam=y=>{if(y<=SEAM[0][0])return SEAM[0][1];for(let i=1;i<SEAM.length;i++)if(y<SEAM[i][0]){const [a,p]=SEAM[i-1],[b,q]=SEAM[i];return p+(q-p)*(y-a)/(b-a)}return SEAM.at(-1)[1]};
+export const seam=y=>{if(y<=SEAM[0][0])return SEAM[0][1];for(let i=1;i<SEAM.length;i++)if(y<SEAM[i][0]){const [a,p]=SEAM[i-1],[b,q]=SEAM[i];return p+(q-p)*(y-a)/(b-a)}return SEAM.at(-1)[1]};
 /* pieces 0 to 5 lie in the middle: face, helmet, chest, back, waist, hips. The rest come in pairs: shoulder, upper arm, forearm, hand, thigh, shin, boot */
 const region=(x,y,z)=>y>1.585&&x<.2?z>.012?0:1:x>seam(y)&&y>.66?y>1.335?6:y>1.165?8:y>.925?10:12:y>1.205?z>0?2:3:y>1?4:y>.86?5:y>.515?14:y>.15?16:18;
 const SAME=`float seam(float y){${SEAM.slice(1).map(([b,q],i)=>`if(y<${f(b)})return mix(${f(SEAM[i][1])},${f(q)},clamp((y-${f(SEAM[i][0])})/${f(b-SEAM[i][0])},0.,1.));`).join('')}return ${f(SEAM.at(-1)[1])};}
