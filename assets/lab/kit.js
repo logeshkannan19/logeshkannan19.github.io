@@ -74,7 +74,7 @@ for(int i=0;i<${n};i++){vec3 l=nL[i]-nW;float d=dot(l,l);l*=inversesqrt(d);float
 #include <opaque_fragment>`)};
     q.customProgramCacheKey=()=>'lamps'+n+key;seen.set(m,q);return q}}};
 
-const load=new THREE.TextureLoader(), tex=(f,srgb)=>{const t=load.load(new URL('../textures/'+f+'.jpg',import.meta.url).href);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
+const load=new THREE.TextureLoader(), tex=(f,srgb)=>{const t=load.load(new URL('../textures/'+f+'.webp',import.meta.url).href);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
 const std=o=>new THREE.MeshStandardMaterial(o), phy=o=>new THREE.MeshPhysicalMaterial(o), led=(r,g,b)=>new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b)});
 const wall={map:tex('concrete_wall_Diffuse',1),normalMap:tex('concrete_wall_nor_gl'),roughnessMap:tex('concrete_wall_Rough')};
 export const M={

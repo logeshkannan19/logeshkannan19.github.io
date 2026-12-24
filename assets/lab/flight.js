@@ -3,7 +3,7 @@ import {THREE,V,D,clamp,mix,rand,decal,glow} from './kit.js';
 import {road,GATE} from './room.js';
 import {LAND} from './shop.js';
 import {plate} from './suits.js';
-import {seam} from './hologram.js';
+import {gauntlet} from './gauntlet.js';
 const S0=-LAND.z,OUT=GATE+9.5,END=GATE+330,EYE=1.72,ease=k=>{k=clamp(k);return k*k*(3-2*k)};
 /* the climb: metres up for every metre behind the shutter. Gentle at first, then steep, then level above the clouds */
 const CLIMB=[1.62];for(let i=1;i<=400;i++)CLIMB.push(CLIMB[i-1]+1.35*ease((i-3)/16)*(1-.985*ease((i-118)/62)));
@@ -39,25 +39,24 @@ void main(){vec3 q=normalize(d);vec3 o=up<=0.?below(q):above(q);if(mist>0.){floa
 #include <colorspace_fragment>
 }`}));m.frustumCulled=false;m.renderOrder=-5;m.visible=false;return m}
 
-/* the visitor's own arms in red and gold, cut from the sculpture of the suits: the arm and the hand, joined at the wrist, with a light in each palm */
-const c3=(r,g,b)=>new THREE.Color(r,g,b),LACK={c:[c3(.400,.018,.012),c3(.62,.36,.100),c3(.020,.021,.023),c3(.42,.43,.44),,c3(.008,.011,.013),c3(.66,.40,.13),c3(.016,.016,.017)],a:[.88,.25,.45,.35],b:[1,.24,.35,.35],x:[0,.45,0]};
-function limbs(shared,source){
+/* the visitor's own arms in red and gold, see gauntlet.js: the arm and the hand, joined at the wrist, with a light in each palm */
+const c3=(r,g,b)=>new THREE.Color(r,g,b),LACK={c:[c3(.400,.018,.012),c3(.62,.36,.100),c3(.020,.021,.023),c3(.42,.43,.44),,c3(.008,.011,.013),c3(.66,.40,.13),c3(.016,.016,.017)],a:[.88,.24,.40,.22],b:[1,.24,.30,.30],x:[0,.10,0]};
+function limbs(shared,fine){
   const root=new THREE.Group(),mat=plate(LACK,3.3,shared),K=1.12,EL=1.16,WR=.905,XA=.292,blank=new THREE.BufferGeometry();for(const [k,n] of [['position',3],['normal',3],['aux',4]])blank.setAttribute(k,new THREE.BufferAttribute(new Float32Array(3*n),n));
   mat.userData.u.aP.value=1;mat.userData.u.aClip.value=1e6;mat.envMapIntensity=1.9;
   const arm=[1,-1].map(s=>{const side=new THREE.Group(),el=new THREE.Group(),tw=new THREE.Group(),wr=new THREE.Group(),a=new THREE.Mesh(blank,mat),b=new THREE.Mesh(blank,mat),beam=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:0xbfeaff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
     side.scale.x=s;el.rotation.order='YXZ';tw.scale.setScalar(K);tw.rotation.set(90*D,78*D,0);a.position.set(-XA,-EL,0);wr.position.set(.03,WR-EL,.065);b.position.set(-XA-.03,-WR,-.065);beam.position.set(-.022,-.078,.027);beam.scale.setScalar(.2);for(const o of [a,b])o.frustumCulled=false;wr.add(b,beam);tw.add(a,wr);el.add(tw);side.add(el);root.add(side);return {side,el,wr,a,b,beam}});
-  root.visible=false;root.traverse(o=>{o.castShadow=false});let cut=null;
-  const take=()=>{/* the fine sculpture if it is here already, otherwise the light one */const g=source();if(!g||cut===g)return;cut=g;const p=g.attributes.position,ix=g.index.array,I=[[],[]];for(let t=0;t<ix.length;t+=3){let y=0,ok=true;for(let k=0;k<3;k++){const v=ix[t+k],h=p.getY(v);y+=h/3;ok&&=p.getX(v)>(h>1.02?seam(h):.252)&&h<1.36&&h>.66}if(ok)I[y>WR?0:1].push(ix[t],ix[t+1],ix[t+2])}
-    I.forEach((l,k)=>{const o=new THREE.BufferGeometry();for(const n in g.attributes)o.setAttribute(n,g.attributes[n]);o.setIndex(l);for(const q of arm){const m=q[k?'b':'a'];if(m.geometry!==blank&&q===arm[0])m.geometry.dispose();m.geometry=o}})};
+  root.visible=false;root.traverse(o=>{o.castShadow=false});let cut=null;const o0=V(),fwd=V(),inv=new THREE.Matrix4();
+  const take=()=>{/* modelled once, while the helmet is still closed */if(cut)return;cut=gauntlet(fine);for(const q of arm){q.a.geometry=cut.arm;q.b.geometry=cut.hand}};
   /* poses: where the elbow is, how the forearm points and how far the hand bends up */
   const P={hide:[.42,-.74,.20,-34,8,10],hover:[.300,-.245,-.235,4,12,30],fly:[.385,-.285,-.235,-3,3,-6],stop:[.265,-.235,-.270,20,9,64]},now=[...P.hide],vel=now.map(()=>0);
   return {root,mat,take,poses:P,set(n){now.splice(0,6,...P[n]);vel.fill(0)},
     tick(dt,t,name,v,power,roll,wide=1.6){const slim=clamp(1-(wide-.45)/.95);const to=P[name];for(let i=0;i<6;i++){/* a calm spring without overshoot */const w=name==='hide'?9:5.2,d=now[i]-to[i],e=Math.exp(-w*dt),q=(vel[i]+w*d)*dt;vel[i]=(vel[i]-w*q)*e;now[i]=to[i]+(d+q)*e}
-      arm.forEach((q,i)=>{const s=i?-1:1,b=.0024+Math.min(.004,v*.00008);q.el.position.set(now[0]*(1-.46*slim)+Math.sin(t*1.3+i*2.1)*.004-s*roll*.10,now[1]+Math.sin(t*1.9+i*1.7)*.006+Math.sin(t*37+i)*b*.45+s*roll*.16-.045*slim,now[2]+.17*slim);q.el.rotation.set((now[3]+Math.sin(t*1.7+i)*.9)*D,now[4]*D,s*roll*.25);q.wr.rotation.z=(now[5]+Math.sin(t*2.3+i*1.9)*1.6)*D;q.beam.material.opacity=power*(.92+.08*Math.sin(t*29+i*2));q.beam.scale.setScalar(.12+.20*power)})}}}
+      arm.forEach((q,i)=>{const s=i?-1:1,b=.0024+Math.min(.004,v*.00008);q.el.position.set(now[0]*(1-.46*slim)+Math.sin(t*1.3+i*2.1)*.004-s*roll*.10,now[1]+Math.sin(t*1.9+i*1.7)*.006+Math.sin(t*37+i)*b*.45+s*roll*.16-.045*slim,now[2]+.17*slim);q.el.rotation.set((now[3]+Math.sin(t*1.7+i)*.9)*D,now[4]*D,s*roll*.25);q.wr.rotation.z=(now[5]+Math.sin(t*2.3+i*1.9)*1.6)*D;/* the glow stands behind the hand, so it never lies over the fingers */q.wr.updateWorldMatrix(true,false);q.beam.position.copy(cut?cut.palm:o0).addScaledVector(fwd.set(0,0,-1).transformDirection(root.matrixWorld).transformDirection(inv.copy(q.wr.matrixWorld).invert()),.13);q.beam.material.opacity=power*(.92+.08*Math.sin(t*29+i*2));q.beam.scale.setScalar(.12+.20*power)})}}}
 
-/* lent: a small lamp of the hall that the visitor cannot see from inside the tunnel. It becomes the light of the suit. rain: the rain of the ride. suits: for the metal of the arms */
-export function flight(scene,R,lent,rain,suits,source){
-  const own={at:lent.position.clone(),c:lent.color.clone(),d:lent.distance},dust=motes(),sky=heaven(),LM=limbs(suits.shared,source),jet=decal(glow,0xbfeaff,3.4,3.4,0);jet.rotation.x=-90*D;jet.position.set(LAND.x,.03,LAND.z);jet.visible=false;scene.add(dust.mesh,sky,jet,LM.root);
+/* lent: a small lamp of the hall that the visitor cannot see from inside the tunnel. It becomes the light of the suit. rain: the rain of the ride. suits: for the metal of the arms. fine: how finely the arms are modelled */
+export function flight(scene,R,lent,rain,suits,fine=1){
+  const own={at:lent.position.clone(),c:lent.color.clone(),d:lent.distance},dust=motes(),sky=heaven(),LM=limbs(suits.shared,fine),jet=decal(glow,0xbfeaff,3.4,3.4,0);jet.rotation.x=-90*D;jet.position.set(LAND.x,.03,LAND.z);jet.visible=false;scene.add(dust.mesh,sky,jet,LM.root);
   const a=V(),dir=V(),was=V(),aim=V(),U=sky.material.uniforms;let head=0,armed=false,on=false,done=null,time=0,s=S0,v=0,gate=0,roll=0,lit=0,high=EYE,up=0,force=0,seen=0;
   const back=()=>{lent.position.copy(own.at);lent.color.copy(own.c);lent.distance=own.d;lit=0},parts=[sky,dust.mesh,jet,rain.mesh,LM.root];
   /* a point of the way: along the drive, and up into the air behind the shutter */

@@ -7,15 +7,15 @@ export const strips=(r,gain=1,size=512)=>{const s=new THREE.Scene(),add=(c,w,h,x
   const p=new THREE.PMREMGenerator(r),t=p.fromScene(s,.015,.1,100,{size}).texture;p.dispose();return t};
 
 /* What each suit is made of. Parts: main plate, second plate, soft undersuit, bare steel, light, dark glass, edge metal, rubber.
-   f = [metal, roughness, worn edges, dirt], x = [cast surface, scratches, rust] */
+   f = [metal, roughness, worn edges, dirt], x = [cast surface, scratches, rust], face = a face plate in the second metal: half its width at the chin and at the eyes, and where it ends above them */
 const C=(r,g,b)=>new THREE.Color(r,g,b),SOFT=C(.020,.021,.023),STEEL=C(.42,.43,.44),GLASS=C(.008,.011,.013),RUB=C(.016,.016,.017);
 export const FINISH={
   narrateai:{c:[C(.300,.288,.272),C(.135,.116,.098),C(.034,.026,.019),C(.30,.29,.28),,GLASS,C(.33,.32,.31),RUB],a:[1,.40,1,1.35],b:[1,.47,1,1.4],x:[.42,1,.95]},
   dropagent:{c:[C(.235,.180,.108),C(.125,.125,.128),SOFT,C(.36,.36,.35),,GLASS,STEEL,RUB],a:[.55,.40,.85,1],b:[1,.34,1,1],x:[.2,1,.18]},
-  retainiq:{c:[C(.030,.078,.170),C(.50,.51,.52),SOFT,STEEL,,GLASS,C(.52,.40,.24),RUB],a:[.92,.27,.6,.8],b:[1,.24,.6,.9],x:[.12,.8,0]},
-  personax:{c:[C(.47,.48,.50),C(.105,.110,.120),SOFT,STEEL,,GLASS,STEEL,RUB],a:[1,.21,.6,.6],b:[1,.31,.9,.7],x:[0,.55,0]},
-  sovereign:{c:[C(.120,.124,.132),C(.36,.245,.130),SOFT,STEEL,,GLASS,C(.52,.36,.19),RUB],a:[1,.27,.9,.8],b:[1,.25,.6,.9],x:[.12,.7,0]},
-  veloxa:{c:[C(.52,.525,.53),C(.075,.080,.088),SOFT,STEEL,,GLASS,STEEL,RUB],a:[1,.27,.6,.7],b:[1,.30,.9,.7],x:[0,.6,0]}};
+  retainiq:{c:[C(.420,.016,.010),C(.84,.50,.110),SOFT,STEEL,,GLASS,C(.84,.52,.14),RUB],a:[.88,.26,.50,.20],b:[1,.24,.40,.35],x:[.04,.5,0],face:[.040,.0690,1.802]},
+  personax:{c:[C(.340,.010,.010),C(.82,.49,.115),SOFT,STEEL,,GLASS,STEEL,RUB],a:[.90,.22,.45,.18],b:[1,.25,.40,.35],x:[0,.45,0]},
+  sovereign:{c:[C(.440,.020,.012),C(.86,.52,.125),SOFT,STEEL,,GLASS,C(.84,.52,.15),RUB],a:[.88,.25,.50,.20],b:[1,.24,.40,.35],x:[.03,.5,0],face:[.043,.0665,1.778]},
+  veloxa:{c:[C(.390,.012,.012),C(.84,.51,.120),SOFT,STEEL,,GLASS,C(.80,.50,.15),RUB],a:[.90,.23,.45,.18],b:[1,.23,.40,.35],x:[0,.45,0]}};
 
 /* speckle in space (for wear, dirt and cast iron) and a sheet of fine scratches */
 function grain(){const n=48,d=new Uint8Array(n*n*n*4);for(let i=0;i<d.length;i++)d[i]=rand()*256;const t=new THREE.Data3DTexture(d,n,n,n);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.generateMipmaps=true;t.unpackAlignment=1;t.needsUpdate=true;return t}
@@ -26,14 +26,14 @@ function scuffs(){return paint(1024,1024,(x,w,h)=>{x.fillStyle='#000';x.fillRect
 const PIECE='int piece(vec3 p){return p.y>1.585?3:p.y<.40?0:p.y<.98&&!(p.x>.245&&p.y>.60)?1:2;}';
 export function plate(fin,seed,shared){
   const m=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:1,roughness:.5,envMapIntensity:1}),base=[[0,.80,0,.5],[1,.34,.5,1],[0,.5,0,0],[0,.07,0,.25],[1,.30,.2,.9],[0,.68,0,.8]];for(const k in fin.f||{})base[k-2]=fin.f[k];if(fin.coat){m.clearcoat=fin.coat;m.clearcoatRoughness=.025}
-  const u=m.userData.u={aC:{value:fin.c.map(c=>c||new THREE.Color(0,0,0))},aF:{value:[fin.a,fin.b,...base].map(q=>new THREE.Vector4(...q))},aX:{value:V(...fin.x)},aS:{value:seed},aOn:{value:1},aP:{value:0},aG:{value:[0,1].map(()=>new THREE.Vector4(0,-9,0,0))},aFl:{value:fin.flake||0},/* the suit-up: armor above this height is off unless its piece is fitted; which piece a loose half shows; what just closed; where the chamber above begins */aT:{value:9},aFit:{value:new THREE.Vector4(1,1,1,1)},aReg:{value:-1},aHit:{value:new THREE.Vector2(-1,0)},/* where the helmet looks: turn and tilt */aLk:{value:new THREE.Vector2(0,0)},aClip:{value:99},gN:{value:shared.grain},gS:{value:shared.scuffs}};fin.c[4]||(u.aC.value[4]=new THREE.Color(0,0,0));
+  const u=m.userData.u={aC:{value:fin.c.map(c=>c||new THREE.Color(0,0,0))},aF:{value:[fin.a,fin.b,...base].map(q=>new THREE.Vector4(...q))},aX:{value:V(...fin.x)},aS:{value:seed},aOn:{value:1},aP:{value:0},aG:{value:[0,1].map(()=>new THREE.Vector4(0,-9,0,0))},aFl:{value:fin.flake||0},/* the suit-up: armor above this height is off unless its piece is fitted; which piece a loose half shows; what just closed; where the chamber above begins */aT:{value:9},aFit:{value:new THREE.Vector4(1,1,1,1)},aReg:{value:-1},aHit:{value:new THREE.Vector2(-1,0)},/* where the helmet looks: turn and tilt */aLk:{value:new THREE.Vector2(0,0)},aClip:{value:99},aFace:{value:V(...(fin.face||[0,0,0]))},gN:{value:shared.grain},gS:{value:shared.scuffs}};fin.c[4]||(u.aC.value[4]=new THREE.Color(0,0,0));
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aux;varying vec3 vP,vO;varying vec2 vA;flat varying float vM;varying float vY;uniform vec4 aFit;uniform float aT,aReg;uniform vec2 aLk;vec3 turned(vec3 v,vec3 p){float w=abs(p.x)<.2?smoothstep(1.55,1.605,p.y):0.;if(w<=0.)return v;float a=aLk.x*w*(determinant(mat3(modelMatrix))<0.?-1.:1.),b=aLk.y*w,c=cos(b),d=sin(b);v.yz=vec2(c*v.y-d*v.z,d*v.y+c*v.z);c=cos(a);d=sin(a);v.xz=vec2(c*v.x+d*v.z,c*v.z-d*v.x);return v;}'+PIECE).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=turned(objectNormal,position);').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=turned(transformed-vec3(0.,1.60,-.015),position)+vec3(0.,1.60,-.015);vY=(modelMatrix*vec4(position,1.)).y;if(aReg<-.5&&position.y>aT&&aFit[piece(position)]<.5)transformed-=objectNormal*.016;vP=position;vO=normal;vM=mod(aux.x,8.);vA=vec2(floor(aux.x/8.)/31.,aux.y/63.);if(determinant(mat3(modelMatrix))<0.)vP.z+=7.31;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 vP,vO;varying vec2 vA;flat varying float vM;varying float vY;uniform vec4 aFit;uniform vec2 aHit;uniform float aT,aReg,aClip;${PIECE}
-uniform vec3 aC[8],aX;uniform vec4 aF[8];uniform float aS,aOn,aP,aFl;uniform vec4 aG[2];uniform highp sampler3D gN;uniform sampler2D gS;float aR,aMe,aH,aO,aL,aCo;
+uniform vec3 aC[8],aX;uniform vec4 aF[8];uniform vec3 aFace;uniform float aS,aOn,aP,aFl;uniform vec4 aG[2];uniform highp sampler3D gN;uniform sampler2D gS;float aR,aMe,aH,aO,aL,aCo;
 vec3 lean(vec3 n,float h,float k){vec3 p=-vViewPosition,x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2=cross(n,x);float e=dot(x,r1);vec3 g=sign(e)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(e)*n-k*g);}`)
-    .replace('#include <color_fragment>',`{int k=int(vM+.5),pc=piece(vP);if(vY>aClip||aReg>-.5&&float(pc)!=aReg)discard;/* without its armor the body wears the undersuit */if(aReg<-.5&&vP.y>aT&&aFit[pc]<.5)k=2;bool nude=k==2&&aReg<-.5&&vP.y>aT&&aFit[pc]<.5;vec4 F=aF[k];vec3 col=nude?aC[2]*1.5+vec3(.030,.033,.037):aC[k],p=vP+aS;float plateLike=k<2||k==3||k==6?1.:0.;
+    .replace('#include <color_fragment>',`{int k=int(vM+.5),pc=piece(vP);if(vY>aClip||aReg>-.5&&float(pc)!=aReg)discard;/* without its armor the body wears the undersuit */if(aReg<-.5&&vP.y>aT&&aFit[pc]<.5)k=2;/* the face plate, and the thin dark gap around it */float gap=0.;if(aFace.x>0.&&k==0&&vP.y>1.60){float fz=vP.z>5.?vP.z-7.31:vP.z,fx=abs(vP.x);if(fz>.004){float d=max(fx-mix(aFace.x,aFace.y,smoothstep(1.625,1.715,vP.y)),vP.y-aFace.z+fx*.34);if(d<0.)k=1;gap=1.-smoothstep(.0008,.0019,abs(d));}}bool nude=k==2&&aReg<-.5&&vP.y>aT&&aFit[pc]<.5;vec4 F=aF[k];vec3 col=nude?aC[2]*1.5+vec3(.030,.033,.037):aC[k],p=vP+aS;float plateLike=k<2||k==3||k==6?1.:0.;
       vec4 n1=texture(gN,p*.62),n2=texture(gN,p*2.3),n3=texture(gN,p*7.1);float big=n1.r*.6+n2.g*.4,mid=n2.r*.55+n3.g*.45,fine=n3.r;
       vec3 w=pow(abs(normalize(vO)),vec3(5.));w/=w.x+w.y+w.z;vec3 sc=texture2D(gS,p.zy*3.1).rgb*w.x+texture2D(gS,p.xz*3.1+.37).rgb*w.y+texture2D(gS,p.xy*3.1+.71).rgb*w.z;
       float ed=(vA.y-.5)/.55,ao=vA.x;aO=ao;aCo=k==0?1.:0.;aMe=F.x;aR=F.y;aH=0.;aL=0.;
@@ -53,7 +53,7 @@ vec3 lean(vec3 n,float h,float k){vec3 p=-vViewPosition,x=dFdx(p),y=dFdy(p),r1=c
       }else if(k==2||k==7){vec2 q=k==2?vec2(p.x*1.+p.z*.9,p.y):vec2(p.z,p.y);float fw=max(fwidth(q.x),fwidth(q.y))*900.,see=1.-smoothstep(.5,2.2,fw);float a=sin((q.x+q.y)*900.),b=sin((q.x-q.y)*900.);float wv=(a*b*.5+.5);if(k==2){col*=mix(1.,.55+.9*wv,see);aH+=wv*.55*see;}col*=mix(.45,1.1,ao);col=mix(col,vec3(.10,.095,.085),smoothstep(.6,.9,mid)*.18*F.w);aR=clamp(aR+(mid-.5)*.2,0.,1.);}
       else if(k==4){aL=1.;aR=.4;}
       else{aR+=sc.b*.12+sc.r*.05;}
-      diffuseColor.rgb=col;aR=clamp(aR,.06,1.);}`)
+      col*=1.-.94*gap;aMe*=1.-.6*gap;aR=mix(aR,.85,gap);aH-=gap*.8;diffuseColor.rgb=col;aR=clamp(aR,.06,1.);}`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=aR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=aMe;')
     .replace('#include <normal_fragment_maps>','normal=lean(normal,aH*.00062,1.);')
     .replace('#include <clearcoat_normal_fragment_begin>','#include <clearcoat_normal_fragment_begin>\n#ifdef USE_CLEARCOAT\nclearcoatNormal=lean(clearcoatNormal,(texture(gN,vP*9.).r+texture(gN,vP*4.).g)*.0000085*(1.-smoothstep(.0006,.003,length(fwidth(vP)))),1.);\n#endif')
@@ -67,7 +67,7 @@ clearcoatSpecularDirect=min(clearcoatSpecularDirect,vec3(.8));clearcoatSpecularI
 #endif
 }`)
     .replace('float aR,aMe,aH,aO,aL,aCo;','float aR,aMe,aH,aO,aL,aCo;float sat3(float x){return clamp(x,0.,1.);}\n/* power starts at the chest and reaches the eyes and arms a moment later */float woke(vec2 q){return smoothstep(0.,.58,aP*1.5-min(length(q-vec2(0.,1.38)),.45)*2.);}');};
-  m.customProgramCacheKey=()=>'armor3';return m}
+  m.customProgramCacheKey=()=>'armor4';return m}
 
 /* numbers were stored as byte columns of differences. Put every point and triangle back together */
 export function unpack(b,at=0){const h=new Float32Array(b.slice(at,at+24)),nv=h[0],nt=h[1],u=new Uint8Array(b,at+24),pos=new Float32Array(nv*3),nor=new Int16Array(nv*4),aux=new Uint8Array(nv*4),q=[0,0,0,0,0],un=z=>(z>>>1)^-(z&1);
