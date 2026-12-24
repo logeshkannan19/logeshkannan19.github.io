@@ -14,12 +14,12 @@ export const mark=id=>'MARK '+['I','II','III','IV','V','VI'][data.projects.lengt
 export const url=p=>new URL('../../'+p,import.meta.url).href;
 /* true on the real site and on this computer, false inside previews that cannot save files */
 export const own=/(^|\.)logeshkannan\.com$|\.github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
-const first={tier:'auto',motion:matchMedia('(prefers-reduced-motion:reduce)').matches?'less':'full',contrast:matchMedia('(prefers-contrast:more)').matches,text:1,travel:true,hints:true,look:1,env:false,ui:false,voice:false,volume:.6,seen:false};
+const first={tier:'auto',motion:matchMedia('(prefers-reduced-motion:reduce)').matches?'less':'full',contrast:matchMedia('(prefers-contrast:more)').matches,text:1,travel:true,hints:true,look:1,env:false,ui:false,voice:false,welcome:true,volume:.6,seen:false};
 let kept={};try{kept=JSON.parse(localStorage.getItem('lab.settings'))||{}}catch{}
 const subs=new Set();
 export const state={...first,...kept};
 export function set(o){Object.assign(state,o);try{localStorage.setItem('lab.settings',JSON.stringify(state))}catch{}subs.forEach(f=>f(o))}
-export const reset=()=>set({...first,seen:true});
+export const reset=()=>set({...first,seen:true,welcome:state.welcome});
 export const watch=f=>(subs.add(f),()=>subs.delete(f));
 export const keep={get(k,d){try{return JSON.parse(localStorage.getItem('lab.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lab.'+k,JSON.stringify(v))}catch{}}};
 export const small=matchMedia('(max-width:820px),(max-height:480px)'), touch=matchMedia('(pointer:coarse)');
