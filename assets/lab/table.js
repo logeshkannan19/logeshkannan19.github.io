@@ -1,8 +1,9 @@
 /* The hologram table: a pair of armored legs over gears that never stop. One leg is finished. The other stands open, its plates lie on the trolley or hang in the light around it, and two helper robots fit them one after another, then take them off again.
    The legs are an original design, sculpted for this site. */
-import {THREE,V,D,M,Batch,clamp,mix,paint,decal,lathe} from './kit.js';
+import {THREE,V,D,M,Batch,clamp,mix,paint,decal,lathe,glow} from './kit.js';
 import {robot} from './machines.js';
 import {parts,skin} from './vehicles.js';
+import {sparks} from './shop.js';
 const ease=x=>x*x*x*(x*(x*6-15)+10),TAU=Math.PI*2,HALF=31;
 /* one drawing of light: brighter along edges and grooves. It shows where a missing plate belongs */
 const light=(t,on,scan)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{t,on,scan,hot:{value:0},eye:{value:0},c:{value:new THREE.Color(.10,.62,.76)}},
@@ -21,6 +22,10 @@ const plain=g=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count
 const wheel=(teeth,mod,depth,hole,arms=0)=>{const r=teeth*mod/2,s=new THREE.Shape(),k=TAU/teeth;for(let i=0;i<teeth;i++)for(const [a,q] of [[-.27,-1.15],[-.15,.95],[.15,.95],[.27,-1.15]]){const x=(i+a)*k,R=r+q*mod;s[i||a>-.27?'lineTo':'moveTo'](Math.cos(x)*R,Math.sin(x)*R)}s.closePath();
   const ring=(R0,R1,a0,a1)=>{const h=new THREE.Path();h.absarc(0,0,R1,a0,a1,false);h.absarc(0,0,R0,a1,a0,true);h.closePath();return h};if(arms){const h=new THREE.Path();h.absarc(0,0,hole,0,TAU,true);s.holes.push(h);for(let i=0;i<arms;i++)s.holes.push(ring(hole*1.9,r-mod*2.6,(i+.13)*TAU/arms,(i+.87)*TAU/arms))}else{const h=new THREE.Path();h.absarc(0,0,hole,0,TAU,true);s.holes.push(h)}
   const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:false,curveSegments:arms?10:48});g.translate(0,0,-depth/2);return g};
+
+/* the finish of the leg armor, also used for the pair on the engineering bench */
+const slot=([r,q,l,m,o,k,c])=>({c:[r,q,l],m,r:o,k,z:c});
+export const finish=()=>skin([[.36,.007,.006,.25,.27,1,1],[.115,.118,.125,1,.33,5,.2],[.02,.02,.021,0,.7,6,0],[.50,.51,.52,1,.28,0,.1],[.62,1,1.08,0,.3,7,0],[.02,.02,.02,0,.1,0,1],[.58,.45,.25,1,.28,0,.3],[.022,.022,.023,0,.75,6,0]].map(slot),3);
 
 export function table(scene,{x=-1,z=-6.9,ry=3}={}){
   const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry*D;scene.add(g);
@@ -46,7 +51,7 @@ export function table(scene,{x=-1,z=-6.9,ry=3}={}){
   const lie=new THREE.Group();lie.rotation.x=-90*D;lie.position.y=.985;work.add(lie);const big=cog(60,.0142,.020,.375,0,lie),small=[80,200,320].map(a=>{const w=cog(14,.0142,.026,.022,4,lie),r=big.r+w.r;w.a=a*D;w.o.position.set(Math.cos(w.a)*r,Math.sin(w.a)*r,0);return w});
   const mesh=(p,q)=>q.o.rotation.z=(p.n*(q.a-p.o.rotation.z)+q.n*(q.a+Math.PI)-Math.PI)/q.n;
   /* the legs. Slots: red lacquer, gunmetal, seal, steel, light, glass, champagne edge, rubber */
-  const slot=([r,q,l,m,o,k,c])=>({c:[r,q,l],m,r:o,k,z:c}),lamp=new THREE.Vector4(1,.35,0,0),metal=skin([[.36,.007,.006,.25,.27,1,1],[.115,.118,.125,1,.33,5,.2],[.02,.02,.021,0,.7,6,0],[.50,.51,.52,1,.28,0,.1],[.62,1,1.08,0,.3,7,0],[.02,.02,.02,0,.1,0,1],[.58,.45,.25,1,.28,0,.3],[.022,.022,.023,0,.75,6,0]].map(slot),3);metal.userData.u.lamp.value=lamp;
+  const lamp=new THREE.Vector4(1,.35,0,0),metal=finish();metal.userData.u.lamp.value=lamp;/* the legs can be taken away from the top down: the metal is cut by height */metal.userData.u.car.value.set(1,0,0,0, 0,0,1,0, 0,1,0,0, 0,0,0,1);let away=0;
   const FLOOR=.893,open=new THREE.Group(),done=new THREE.Group();open.position.set(.175,FLOOR,-.03);open.rotation.y=10*D;done.position.set(-.185,FLOOR,.07);done.rotation.y=-14*D;g.add(open,done);
   const TR=V(1.18,0,.62),flat90=new THREE.Quaternion().setFromEuler(new THREE.Euler(-90*D,0,0)),turn=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x*D,y*D,z*D));
   /* c: middle of the plate on the leg, n: the way it comes on, hold: where the gripper takes it, seen from its middle, away: where it waits. All in metres; a and b are the seconds in which it travels */
@@ -82,21 +87,25 @@ export function table(scene,{x=-1,z=-6.9,ry=3}={}){
     WAYA=[[0,restA],[4.8,restA],[6.3,off(calfP,-.12,.03,-.12)],...hold(calfP,7.2,11.4),[12.2,off(calfP,-.13,.05,-.13)],[13.6,off(backP,-.12,.05,-.12)],...hold(backP,14.3,18.7),[19.5,off(backP,-.13,.06,-.13)],[21.6,restA],[99,restA]];
   const follow=(way,u,out)=>{let i=0;while(way[i+1][0]<u)i++;const [a,f]=way[i],[b,h]=way[i+1];f(out);if(f===h)return out;h(B);return out.lerp(B,go(u,a,b))};
   const grips=(way,u)=>{let g=0;for(let i=0;i<way.length-1;i++)if(way[i][1]===way[i+1][1]&&way[i][1]!==restF&&way[i][1]!==restA)g=Math.max(g,go(u,way[i][0],way[i][0]+.3)*(1-go(u,way[i+1][0]-.3,way[i+1][0])));return g};
-  return {group:g,fill,hide:[work,open,done,lines,...ALL.map(p=>p.o),fit.base,aid.base],get ready(){return ready},
-    set(v){on.value=v;lamp.x=v;beam.material.uniforms.on.value=v;dials.forEach(m=>m.material.opacity=m.userData.o*v)},
+  /* where a plate has just been set down it is welded: sparks at the seam and a soft orange light on the floor around the table */
+  const weld=sparks(g),burn=decal(glow,0xff8a3a,4.6,4.6,0),seam=V(0,0,0),aside=V(0,0,0);burn.rotation.x=-90*D;burn.position.y=.014;burn.visible=false;g.add(burn);
+  const STEPF=V(1.02,1.16,.66),STEPA=V(-.98,1.20,-.86);
+  return {group:g,fill,/* 0: the robots work on the legs. 1: the table is free, the robots have stepped back */clear(v){if(v===away)return;away=v;const c=metal.userData.u.cut.value;c.x=v>0?.5:0;c.y=mix(2.05,.90,v);for(const l of [open,done])l.children.forEach(m=>m.visible=v<1);g.traverse(o=>{if(o.material===metal)o.userData.half=v>0})},hide:[work,open,done,lines,...ALL.map(p=>p.o),fit.base,aid.base,...weld.hide],get welding(){return weld.on},get ready(){return ready},
+    set(v){on.value=v;lamp.x=v;beam.material.uniforms.on.value=v*(1-.35*away);dials.forEach(m=>m.material.opacity=m.userData.o*v)},
     /* one photograph from the middle of the table: that is what the metal mirrors */
     reflect(renderer,hide,size){const o=g.localToWorld(V(0,1.45,0)),gone=[g,...hide].filter(q=>q.visible);gone.forEach(q=>q.visible=false);const soft=[[[1.5,1.55,1.6],3,.8,o.x-.4,3.6,o.z+2.6],[[.62,.65,.68],.6,2.2,o.x+2.7,1.6,o.z+1.6],[[.50,.60,.64],.6,2.2,o.x-2.7,1.6,o.z+1.0]].map(([c,a,h,x,y,z])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(a,h),new THREE.MeshBasicMaterial({color:new THREE.Color(...c),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(o);scene.add(m);return m}),rt=new THREE.WebGLCubeRenderTarget(size,{type:THREE.HalfFloatType}),cc=new THREE.CubeCamera(.05,30,rt);
       cc.position.copy(o);scene.add(cc);cc.update(renderer,scene);scene.remove(cc);const pm=new THREE.PMREMGenerator(renderer);metal.envMap=pm.fromCubemap(rt.texture).texture;pm.dispose();rt.dispose();soft.forEach(m=>{scene.remove(m);m.geometry.dispose();m.material.dispose()});gone.forEach(q=>q.visible=true)},
-    tick(time,dt,still){const c=still?5.4:(time+3)%(2*HALF),u=c<HALF?c:2*HALF-c,turning=still?0:time;t.value=turning;
+    tick(time,dt,still,seen=true){const c=still?5.4:(time+3)%(2*HALF),u=c<HALF?c:2*HALF-c,turning=still?0:time;t.value=turning;
       big.o.rotation.z=turning*.11;small.forEach(w=>mesh(big,w));dials[0].rotation.z=turning*.05;dials[1].rotation.z=-turning*.09;
-      ALL.forEach((p,i)=>{const k=pose(p,u);/* plates in the air sway a little until they are taken */if(!p.tray&&!still&&k===0){const w=1-go(u,p.a-1.6,p.a-.6);p.o.position.y+=Math.sin(time*.8+i*2)*.007*w}p.glow.uniforms.on.value=on.value*((1-go(k,.72,1))*.62+.30*Math.exp(-Math.pow((u-p.b)/.7,2)))});
+      ALL.forEach((p,i)=>{const k=pose(p,u);/* plates in the air sway a little until they are taken */if(!p.tray&&!still&&k===0){const w=1-go(u,p.a-1.6,p.a-.6);p.o.position.y+=Math.sin(time*.8+i*2)*.007*w}p.glow.uniforms.on.value=on.value*(1-away)*((1-go(k,.72,1))*.62+.30*Math.exp(-Math.pow((u-p.b)/.7,2)))});
       if(hub)hub.rotation.x=go(u,25.5,27.7)*TAU*1.25;
-      {const h=lg.attributes.position;[calfP,backP,frontP].forEach((p,i)=>{h.setXYZ(i*2,p.o.position.x,p.o.position.y,p.o.position.z);h.setXYZ(i*2+1,p.home.x,p.home.y,p.home.z)});h.needsUpdate=true}
+      {const h=lg.attributes.position;[calfP,backP,frontP].forEach((p,i)=>{h.setXYZ(i*2,p.o.position.x,p.o.position.y,p.o.position.z);h.setXYZ(i*2+1,p.home.x,p.home.y,p.home.z)});h.needsUpdate=true;lg.setDrawRange(0,away>.25?0:6)}
       scan.value=still?-9:.80+((time*.16)%1)*1.3;
       /* the robots */
       follow(WAYF,u,fit.to);follow(WAYA,u,aid.to);const gf=grips(WAYF,u),ga=grips(WAYA,u);if(!still){const f=(1-go(u,.4,1.6)*(1-go(u,29.6,30.8))),a=1-go(u,4,5)*(1-go(u,21,22));fit.to.y+=Math.sin(time*.9)*.03*f;aid.to.y+=Math.sin(time*.8)*.03*a}
-      const low=1-clamp((Math.hypot(fit.to.x-TR.x,fit.to.z-TR.z)-.22)/.55);fit.pitch=mix(-.06,1.25,low*low*(3-2*low));fit.open=mix(.62,.18,gf);fit.spin=go(u,25.5,27.7)*TAU*1.25;reach(fit);
-      aid.pitch=.10;aid.open=mix(.62,.18,ga);aid.spin=still?0:Math.sin(time*.45)*.18*(1-ga);reach(aid);
+      const low=1-clamp((Math.hypot(fit.to.x-TR.x,fit.to.z-TR.z)-.22)/.55);fit.pitch=mix(-.06,1.25,low*low*(3-2*low));fit.open=mix(.62,.18,gf);fit.spin=go(u,25.5,27.7)*TAU*1.25;if(away>0){const e=ease(away);fit.to.lerp(STEPF,e);fit.pitch=mix(fit.pitch,.1,e);fit.open=mix(fit.open,.35,e)}reach(fit);
+      aid.pitch=.10;aid.open=mix(.62,.18,ga);aid.spin=still?0:Math.sin(time*.45)*.18*(1-ga);if(away>0)aid.to.lerp(STEPA,ease(away));reach(aid);
+      {let p=null,k=0;if(!still&&seen&&ready&&c<HALF&&!away)for(const q of ALL){const w=go(u,q.b+.02,q.b+.22)*(1-go(u,q.b+.95,q.b+1.25));if(w>k){k=w;p=q}}if(p){/* the seam runs along the edge of the plate */const s=(u-p.b)*.075;seam.copy(p.hold).multiplyScalar(.82);seam.y+=s-.035;seam.applyQuaternion(p.o.quaternion).add(p.o.position).addScaledVector(p.n,.006);aside.copy(p.n)}weld.tick(time,dt,p&&seam,aside,k*on.value,.893);const w=weld.on;burn.visible=w>.01;burn.material.opacity=w*(.17+.03*Math.sin(time*11.3))}
       /* small steps on their castors */
       fit.base.position.z=fit.z+(still?0:.04*Math.sin(time*.33));aid.base.position.x=aid.x+(still?0:.04*Math.sin(time*.27))}}
 }
