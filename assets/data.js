@@ -76,7 +76,7 @@ export default {
   {"id": "f812", "place": "ferrari", "name": "Ferrari 812", "text": "Red", "words": ["ferrari", "812"]},
   {"id": "bmw", "place": "v_bmw", "name": "BMW M4 Convertible", "text": "Polished silver, roof down", "words": ["bmw", "m4", "convertible"]},
   {"id": "bent", "place": "v_bent", "name": "Bentley Continental GT", "text": "Deep gloss black", "words": ["bentley", "continental"]},
-  {"id": "must", "place": "v_must", "name": "1967 Ford Mustang", "text": "Under its cover, only the front showing", "words": ["mustang", "ford"]},
+  {"id": "must", "place": "v_must", "name": "1967 Ford Mustang", "text": "Under a cloth that slides off when you visit", "hint": "Click to take the cloth off", "there": "The cloth goes back on when you leave", "words": ["mustang", "ford"]},
   {"id": "super", "place": "v_super", "name": "Ducati Superleggera V4", "text": "Red and bare carbon", "words": ["superleggera"]},
   {"id": "street", "place": "v_street", "name": "Ducati Streetfighter V4 S", "text": "Red with black wheels", "words": ["streetfighter", "ducati"]}],
  "certificates": [
