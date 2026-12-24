@@ -14,7 +14,7 @@ export const mark=id=>'MARK '+['I','II','III','IV','V','VI'][data.projects.lengt
 export const url=p=>new URL('../../'+p,import.meta.url).href;
 /* true on the real site and on this computer, false inside previews that cannot save files */
 export const own=/(^|\.)logeshkannan\.com$|\.github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
-const first={tier:'auto',motion:matchMedia('(prefers-reduced-motion:reduce)').matches?'less':'full',contrast:matchMedia('(prefers-contrast:more)').matches,text:1,travel:true,hints:true,look:1,env:false,ui:false,welcome:true,volume:.6,seen:false};
+const first={tier:'auto',motion:matchMedia('(prefers-reduced-motion:reduce)').matches?'less':'full',contrast:matchMedia('(prefers-contrast:more)').matches,text:1,travel:true,hints:true,look:1,env:false,ui:false,welcome:true,song:true,volume:.6,seen:false};
 let kept={};try{kept=JSON.parse(localStorage.getItem('lab.settings'))||{}}catch{}
 const subs=new Set();
 export const state={...first,...kept};
