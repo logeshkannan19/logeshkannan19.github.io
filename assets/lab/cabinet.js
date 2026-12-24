@@ -1,9 +1,10 @@
 /* The long cabinet under the screen: a dark metal body with a real wood top, and one object for every project on it.
-   The object of the project on the screen gets its own small lamp and moves once. Everything is matched by project id. */
+   The object of the project on the screen gets its own small lamp and moves once, and its drawer stands open. Everything is matched by project id. */
 import {THREE,V,D,M,Batch,clamp,mix,rand,paint,lathe,loft,wear,worldUV,lamps} from './kit.js';
 import {sweep} from './chair.js';
 import {slab} from './relics.js';
 import {TV} from './wall.js';
+import {files} from './files.js';
 const F='"Saira Condensed","Arial Narrow",sans-serif',W=3.5,H=.95,DP=.45,WALLZ=7,GAP=.56,STAND=.020,smooth=k=>{k=clamp(k);return k*k*(3-2*k)},std=o=>new THREE.MeshStandardMaterial(o);
 /* seen from the front, from left to right */
 const ORDER=['veloxa','sovereign','personax','retainiq','dropagent','narrateai'],TURN={veloxa:7,sovereign:0,personax:-3,retainiq:-13,dropagent:-19,narrateai:15};
@@ -31,7 +32,7 @@ function face(nu=54,nv=72){const P=[],U=[],I=[],g2=(a,s)=>Math.exp(-(a*a)/(s*s))
   for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1,cx=(P[a*3]+P[d*3])/2,cy=(P[a*3+1]+P[d*3+1])/2,e=((Math.abs(cx)-.0172)/.0080)**2+((cy-.0132-(Math.abs(cx)-.0172)*.12)/.0030)**2;if(e<1)continue;I.push(a,b,d,a,d,c)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g}
 
-export function cabinet(scene,projects){
+export function cabinet(scene,projects,mobile){
   const g=new THREE.Group();g.position.set(TV.x,0,WALLZ-.008-DP/2);g.rotation.y=180*D;scene.add(g);g.updateMatrixWorld(true);
   const items=ORDER.map(id=>projects.find(p=>p.id===id)).filter(Boolean),N=items.length,X=i=>(i-(N-1)/2)*GAP,back=-DP/2-.008;
   /* light: a strip under the screen and one small lamp for every object. They are worked out inside the materials, so nothing else in the hall gets heavier */
@@ -40,9 +41,9 @@ export function cabinet(scene,projects){
   const wood=wear(std({map:oak(),roughness:.52}),.16,.16,.16,.10),card=wear(std({color:0xa98357,roughness:.88}),.10,.05,.20,.22),cloth=std({map:wool(),roughness:.92}),lining=std({color:0x0d0f12,roughness:.7}),tape=std({color:0xc9b58c,roughness:.45}),bone=wear(std({color:0xa39b8b,roughness:.46,side:THREE.DoubleSide}),.12,.08,.10,.06),grey=wear(std({color:0x72787b,metalness:.9,roughness:.36,side:THREE.DoubleSide}),.12,.12,.10,.08),ink=wear(std({color:0x191b1e,metalness:.3,roughness:.30,side:THREE.DoubleSide}),.12,.10,.12,.10),felt=std({color:0x17181a,roughness:.95}),/* old paint on sheet metal, and a galvanised pipe */body=wear(std({color:0x45423e,metalness:.72,roughness:.50}),.30,.40,.55,.34),zinc=wear(std({color:0x8b8d8c,metalness:.85,roughness:.48}),.20,.20,.25,.14);
   const all=new Batch(),dark=[],shade=(w,d,x,y,z,o=1,rx=-90*D,ry=0)=>{/* o: how dark */const q=new THREE.PlaneGeometry(w,d);q.applyMatrix4(mx(x,y,z,rx,ry));q.setAttribute('color',new THREE.Float32BufferAttribute(Array.from({length:4},()=>[0,0,0,o]).flat(),4));dark.push(q)};
 
-  /* ---------- the cabinet: 3.5 m wide, five by three drawers ---------- */
+  /* ---------- the cabinet: 3.5 m wide, six by three drawers, see files.js ---------- */
   all.box(M.black,W-.14,.07,DP-.10,0,.035,-.03,0,.004).box(body,W-.03,H-.04-.065,DP-.03,0,.065+(H-.105)/2,-.008,0,.010);
-  const cw=(W-.07)/5,rows=[[.165,.235],[.415,.235],[.7,.305]].map(([c,h])=>[c-.020+.065,h]);for(let i=0;i<5;i++)for(const [y,h] of rows){const x=(i-2)*cw,z=DP/2-.020;all.box(body,cw-.014,h,.018,x,y,z,0,.005);const hy=y+h/2-.052;all.bar(M.steel,[x-.115,hy,z+.036],[x+.115,hy,z+.036],.0048);for(const s of [-1,1])all.bar(M.steel,[x+s*.098,hy,z+.006],[x+s*.098,hy,z+.036],.0040)}
+  const FL=files(g,items,{light:LT,metal:body,soft,w:W-.07,z:DP/2-.020,mobile});
   {const t=new Batch().box(wood,W,.040,DP,0,H-.020,0,0,.007);worldUV(t.sets.get(wood)[0],1);into(all,t,mx())}
   shade(W+.30,DP+.34,0,.004,.02,.85);shade(W+.5,H+.5,0,H/2-.02,back+.006,.75,0);
   /* ---------- light strip in two halves, and the pipe for the cables between them ---------- */
@@ -116,9 +117,9 @@ export function cabinet(scene,projects){
 
   /* ---------- running it ---------- */
   const lv=items.map(()=>0),pose=items.map(()=>0),dir=items.map(()=>0),C=LT.c,eye=V();let cur=null,level=0;items.forEach(p=>move[p.id](0));
-  return {group:g,items,at:places,lamps:LT,size:[.55,.66,.36],/* for the tests: how far lamps and movements are */get state(){return {cur,level,lamps:[...lv],poses:[...pose]}},
+  return {group:g,items,at:places,lamps:LT,files:FL,size:[.55,.66,.36],/* for the tests: how far lamps and movements are */get state(){return {cur,level,lamps:[...lv],poses:[...pose]}},
     /* id: the project on the screen, or nothing. w: how far the lamps of the walls are up. calm: less motion, only the lamps change */
-    tick(dt,id,w,calm,cam){level=w;
+    tick(dt,id,w,calm,cam,near){level=w;FL.tick(dt,near?id:null,w,calm);
       if(id!==cur){cur=id;items.forEach((p,i)=>{const on=p.id===id;if(calm){if(pose[i]){pose[i]=0;move[p.id](0)}dir[i]=0;return}if(on&&pose[i]<1){dir[i]=1;if(p.id==='personax')move.personax(smooth(pose[i]),g.worldToLocal(eye.copy(cam.position)).sub(V(X(i),0,0)))}else if(!on&&pose[i]>0)dir[i]=-1})}
       items.forEach((p,i)=>{const on=p.id===cur,l=lv[i];lv[i]=clamp(l+(on?dt/.9:-dt/1.1));const b=smooth(lv[i])*w;C[3+i].set(...WARM).multiplyScalar(.44*b);bulbs[i].color.setRGB(.035+2.1*b,.030+1.45*b,.024+.78*b);
         if(dir[i]){/* about a second there, a little slower back while its lamp goes out */pose[i]=clamp(pose[i]+dir[i]*dt/(dir[i]>0?1:1.3));move[p.id](p.id==='retainiq'&&dir[i]>0?pose[i]:smooth(pose[i]));if(pose[i]===0||pose[i]===1)dir[i]=0}});

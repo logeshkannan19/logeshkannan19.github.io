@@ -31,7 +31,7 @@ export function room(scene){
   {const f=new THREE.Mesh(mergeGeometries(fans),new THREE.MeshBasicMaterial({map:fan,color:0xffe3b4,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));g.add(f);tun.push(f.material);const p=new THREE.BufferGeometry();p.setAttribute('position',new THREE.Float32BufferAttribute(spot,3));const s=new THREE.Points(p,new THREE.PointsMaterial({map:glow,color:0xffd9a0,size:.42,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));g.add(s);tun.push(s.material)}
   b.box(M.wallDark,14.6,.2,11,2.6,3.2,z1-5.35);
   {const a=93*D,[x,z]=ring(BR,a),ry=Math.atan2(Math.sin(a),-Math.cos(a));const s=new Batch();for(let k=0;k<16;k++)s.box(SL,6.1,.185,.05,x,.10+k*.2,z,ry,.012);s.build(shut);g.add(shut);
-    /* outside: a cutting between two concrete walls, open to the rain. Only seen on the way in */
+    /* outside: a cutting between two concrete walls, open to the sky. Only seen on the way in */
     const o=new Batch(),d=(a,u,y)=>{const [px,pz]=road(GATE+a);return [px-.0523*u,y,pz+.9986*u]},t=-3*D,out=[];for(let k=0;k<5;k++)for(const u of [-1,1]){o.box(TW,2.97,2.7,.24,...d(1.62+k*3,u*3.32,1.35),t).box(M.wallDark,2.97,.13,.2,...d(1.62+k*3,u*3.14,.065),t);if(k<3){const f=new THREE.PlaneGeometry(1.25,2.35),e=u<0?t:t+Math.PI;f.applyMatrix4(new THREE.Matrix4().makeRotationY(e).setPosition(...d(1.62+k*3,u*3.195,1.30)));out.push(f);o.box(K,.20,.055,.10,...d(1.62+k*3,u*3.10,.158),t,.008).box(M.warm,.15,.012,.045,...d(1.62+k*3,u*3.10,.190),t)}}
     o.box(TW,9,.06,6.6,...d(10.4,0,-.034),t);for(const u of [-1,1])o.box(K,.12,3.2,.16,...d(.10,u*3.08,1.6),t);o.build(yard);yard.userData.fans=out;yard.visible=false;g.add(yard)}
   /* left wall leans in above head height */

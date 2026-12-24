@@ -1,8 +1,9 @@
-/* What stands in the lit showcase: a chest reactor on the glass shelf and, on a leather board below, the key of every vehicle in the garage. */
+/* What stands in the lit showcase: a chest reactor between a pair of glasses and a chip in its case on the glass shelf and, on a leather board below, the key of every vehicle in the garage. */
 import {THREE,V,D,Batch,lathe,glow,fan,decal,sprite,paint} from './kit.js';
 import {grain,sweep} from './chair.js';
 import {data} from '../os/core.js';
 import {glasses} from './glasses.js';
+import {friday} from './chip.js';
 const F='"Saira Condensed","Arial Narrow",sans-serif',std=o=>new THREE.MeshStandardMaterial(o);
 
 /* a flat piece with soft edges, cut from an outline and lying on the x-z plane */
@@ -41,6 +42,8 @@ export function relics(g,env){const b=new Batch(),m=o=>{const q=std(o);q.envMap=
   for(const x of [-.36,0,.36]){const w=decal(fan,0xd4ecee,.62,.95,.11);w.position.set(x,1.44,-.274);w.rotation.z=180*D;g.add(w)}
   /* ---------- smart glasses, on the same shelf ---------- */
   const specs=glasses(env,cell);specs.group.position.set(.375,1.2055,.075);specs.group.rotation.y=-10*D;g.add(specs.group);
+  /* ---------- the chip in its case, on the other side of the reactor ---------- */
+  const chip=friday(env);chip.group.position.set(-.375,1.2055,.060);chip.group.rotation.y=10*D;g.add(chip.group);
   /* ---------- keys ---------- */
   const tilt=26*D,B=new THREE.Group(),k=new Batch(),keys=[];B.position.set(0,.602,.02);B.rotation.x=tilt;g.add(B);
   b.box(gun,1.17,.012,.44,0,.506,0,0,.004);
@@ -61,4 +64,4 @@ export function relics(g,env){const b=new Batch(),m=o=>{const q=std(o);q.envMap=
   const names=new THREE.Mesh(new THREE.PlaneGeometry(1.10,.040).rotateX(-90*D),new THREE.MeshStandardMaterial({envMap:env,envMapIntensity:.5,metalness:.6,roughness:.45,transparent:true,emissive:0xffffff,emissiveIntensity:.42}));
   names.material.map=names.material.emissiveMap=paint(2816,102,(x,W,H)=>{x.clearRect(0,0,W,H);const w=W/N;data.vehicles.forEach((v,i)=>{x.fillStyle='#17191b';x.beginPath();x.roundRect(i*w+12,4,w-24,H-8,8);x.fill();x.strokeStyle='#4d5357';x.lineWidth=2;x.stroke();const [a,...r]=v.name.split(' ');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#8d969b';x.font=`500 30px ${F}`;x.fillText(a,(i+.5)*w,31);x.fillStyle='#dfe5e7';x.font=`600 37px ${F}`;let s=37;while(x.measureText(r.join(' ')).width>w-44&&s>22)x.font=`600 ${--s}px ${F}`;x.fillText(r.join(' '),(i+.5)*w,69)})},{text:true});
   names.position.set(0,.0085,.142);B.add(names);k.build(B);b.build(g);
-  B.updateWorldMatrix(true,false);return {keys:keys.map(({v,x})=>({v,at:B.localToWorld(V(x,.02,0))})),w:step,heart:T,specs}}
+  B.updateWorldMatrix(true,false);return {keys:keys.map(({v,x})=>({v,at:B.localToWorld(V(x,.02,0))})),w:step,heart:T,specs,chip}}

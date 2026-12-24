@@ -1,20 +1,9 @@
-/* The way in. A visitor sits beside the driver's seat of the black Bentley: it stands in the rain in front of the steel shutter, the shutter rises, the car follows the bend of the drive and stops with its nose at the entrance line. It never goes further into the hall. Afterwards it stands in its own place in the row again. */
-import {THREE,V,D,M,Batch,clamp,mix,rand} from './kit.js';
+/* The way in. A visitor sits beside the driver's seat of the black Bentley: it stands under the open sky in front of the steel shutter, the shutter rises, the car follows the bend of the drive and stops with its nose at the entrance line. It never goes further into the hall. Afterwards it stands in its own place in the row again. */
+import {THREE,V,D,M,Batch,clamp,mix} from './kit.js';
 import {way,road,GATE,START} from './room.js';
 const NOSE=2.36,AXLE=1.42;
 /* where the middle of the car is at the start and at the end, as a distance along the drive */
 const S0=GATE+4.1+NOSE,S1=START+NOSE+.06,SEAT=V(-.36,1.14,-.31),smooth=k=>{k=clamp(k);return k*k*(3-2*k)};
-
-/* rain in the light of the lamps, only outside */
-function drops(){
-  const n=1700,p=new Float32Array(n*6),e=new Float32Array(n*2),q=new Float32Array(n*4);
-  for(let i=0;i<n;i++){const [x,z]=road(GATE+3.2+rand()*8.5),u=(rand()-.5)*6.3,y=rand()*4.6,s=6.4+rand()*2.6,l=.10+rand()*.16;for(const k of [0,1]){p.set([x-.052*u,y,z+u],(i*2+k)*3);e[i*2+k]=k;q.set([s,l],(i*2+k)*2)}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('e',new THREE.BufferAttribute(e,1));g.setAttribute('q',new THREE.BufferAttribute(q,2));
-  const u={t:{value:0},on:{value:0},at:{value:V()},to:{value:V(-1,0,0)}},m=new THREE.LineSegments(g,new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-    vertexShader:`attribute float e;attribute vec2 q;uniform float t,on;uniform vec3 at,to;varying float a;void main(){vec3 p=position;p.y=mod(p.y-t*q.x,4.6)+e*q.y;p.x+=e*.012;
-vec3 d=p-at;float r=length(d),f=dot(d/r,to);/* drops shine where the lamps reach them, and a little everywhere *//* and none falls inside the car */float back=dot(d,to),side=length(d.xz-to.xz*back);a=(1.-step(back,.35)*step(side,1.08)*step(p.y,1.42))*(1.-e*.75)*(.05+on*1.5*smoothstep(.72,.98,f)/(1.+r*r*.10)*smoothstep(1.9,.4,p.y));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-    fragmentShader:'varying float a;void main(){gl_FragColor=vec4(vec3(.72,.82,.92)*a,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));
-  m.frustumCulled=false;m.userData.half=true;m.visible=false;return {mesh:m,u}}
 
 /* a strip of trim along a curve: wide across the view of the passenger, thin towards them */
 function trim(pts,wide,deep,n=44,m=26){const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),P=[],I=[],p=V(),t=V(),b=V(),u=V(),w=(a,k)=>{const x=k*(a.length-1),i=Math.min(a.length-2,x|0);return mix(a[i],a[i+1],x-i)};
@@ -34,11 +23,11 @@ function cabin(){
   let seen='';const show=(v,m,lamps)=>{const k=v+'|'+m+'|'+lamps;if(k===seen)return;seen=k;x.fillStyle='#04080a';x.fillRect(0,0,640,256);x.textBaseline='alphabetic';x.fillStyle='#e9f4f5';x.textAlign='right';x.font='600 176px "Saira Condensed","Arial Narrow",sans-serif';x.fillText(v,228,190);x.textAlign='left';x.fillStyle='#8fa4a8';x.font='500 42px "Saira Condensed","Arial Narrow",sans-serif';x.fillText('km/h',246,190);x.fillStyle='rgba(127,233,246,.28)';x.fillRect(356,44,2,168);x.fillStyle='#7fe9f6';x.font='600 64px "Saira Condensed","Arial Narrow",sans-serif';x.fillText(m>0?m+' m':'Arrived',388,112);x.fillStyle='#8fa4a8';x.font='500 38px "Saira Condensed","Arial Narrow",sans-serif';x.fillText(m>0?'to the entrance':'at the entrance',388,160);x.fillText(lamps?'Headlights on':'Headlights off',388,208);map.needsUpdate=true};show(0,15,false);
   g.visible=false;return {group:g,show,mats:[cloth,shell,glass]}}
 
-/* lent: a small lamp of the hall that is dark at that time. It gives the cabin its reading light, so no new lamp is needed */
-export function ride(scene,R,Cx,lent){
+/* lent: a small lamp of the hall that is dark at that time. It gives the cabin its reading light, so no new lamp is needed. air: the sky outside, see sky.js */
+export function ride(scene,R,Cx,lent,air){
   const own={at:lent.position.clone(),c:lent.color.clone(),d:lent.distance};
   const box=cabin();
-  const rain=drops(),st={s:S0,gate:0,out:0,cabin:0},view=new THREE.Frustum(),pv=new THREE.Matrix4(),ball=new THREE.Sphere(V(),3.1),eye=V(),look=V(),q=V(),f=V();scene.add(rain.mesh);
+  const st={s:S0,gate:0,out:0,cabin:0},view=new THREE.Frustum(),pv=new THREE.Matrix4(),ball=new THREE.Sphere(V(),3.1),eye=V(),look=V(),q=V(),f=V(),U=air.u;
   let on=false,car=null,was=S0,speed=0,roll=0,pitch=0,path=null,e0=null,l0=null,back=false;
   const back2=()=>{lent.position.copy(own.at);lent.color.copy(own.c);lent.distance=own.d},place=()=>{if(api.hold){st.s=api.hold.s;st.gate=api.hold.gate}const a=road(st.s-AXLE),b=road(st.s+AXLE),m=car.man;m.position.set((a[0]+b[0])/2,0,(a[1]+b[1])/2);m.rotation.y=Math.atan2(a[0]-b[0],a[1]-b[1]);
       /* the wheel turns by itself, as far as the front wheels have to */const c=road(st.s-AXLE-.5);let t=Math.atan2(c[0]-a[0],c[1]-a[1])-m.rotation.y;t-=Math.round(t/6.28318)*6.28318;const w=car.v.nodes.wheel;if(w)w.rotation.z=-t*5.2;
@@ -46,16 +35,16 @@ export function ride(scene,R,Cx,lent){
     /* home into its own place in the row, without anybody seeing it go */
     home=()=>{if(back||!car)return false;back=true;box.group.visible=false;car.man.rotation.x=0;if(car.v.nodes.wheel)car.v.nodes.wheel.rotation.z=0;Cx.giveBack(car);return true},
     hidden=(cam,x,z)=>{view.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));ball.center.set(x,.7,z);return !view.intersectsSphere(ball)};
-  const api={rain,st,S0,S1,SEAT,fov:60,hold:null,get on(){return on},get seated(){return on&&st.out===0},get speed(){return speed},
-    begin(){if(!on){on=true;car=Cx.lease('bent')}car.v.group.add(box.group);box.group.visible=true;back=false;Object.assign(st,{s:S0,gate:0,out:0,cabin:0});was=S0;speed=pitch=0;path=null;R.yard.visible=rain.mesh.visible=true;R.shut.position.y=0;place()},
+  const api={st,S0,S1,SEAT,fov:60,hold:null,get on(){return on},get seated(){return on&&st.out===0},get speed(){return speed},
+    begin(){if(!on){on=true;car=Cx.lease('bent')}car.v.group.add(box.group);box.group.visible=true;back=false;Object.assign(st,{s:S0,gate:0,out:0,cabin:0});was=S0;speed=pitch=0;path=null;air.set();U.up.value=U.mist.value=U.go.value=U.by.value=0;air.mesh.visible=R.yard.visible=true;R.shut.position.y=0;place()},
     /* everything as it was: car in the row, shutter down */
-    end(){if(!on)return false;home();st.cabin=0;back2();on=false;car=null;box.group.visible=false;R.yard.visible=rain.mesh.visible=false;R.shut.position.y=0;return true},
+    end(){if(!on)return false;home();st.cabin=0;back2();on=false;car=null;box.group.visible=false;R.yard.visible=air.mesh.visible=false;air.out=0;R.shut.position.y=0;return true},
     /* one step. Moves the car and the eyes of the visitor. Tells when shadows have to be drawn again */
     tick(dt,t,cam,rig,goal,sx,sy){if(!on)return false;let redraw=false;
       if(!back){const v=(was-st.s)/Math.max(dt,.004);was=st.s;const a=(v-speed)/Math.max(dt,.004);speed+=(v-speed)*Math.min(1,dt*6);/* the nose dips when it brakes */pitch+=(clamp(-a*.0011,-.010,.012)-pitch)*Math.min(1,dt*3);place()}
-      box.show(Math.max(0,Math.round(speed*3.6)),Math.max(0,Math.round(st.s-S1)),car.v.st.beam>.4);R.shut.position.y=3.32*st.gate;rain.u.t.value=t;rain.u.on.value=back?0:car.v.st.beam;
-      if(!back){const o=car.man;rain.u.at.value.copy(o.localToWorld(q.set(0,.62,2.2)));rain.u.to.value.copy(f.set(0,-.05,1).transformDirection(o.matrixWorld));
-        eye.copy(SEAT);eye.y+=Math.sin(t*2.3)*.0018*Math.min(1,speed)+Math.sin(st.s*5.1)*.0035*Math.min(1,speed*.6);o.localToWorld(eye);
+      box.show(Math.max(0,Math.round(speed*3.6)),Math.max(0,Math.round(st.s-S1)),car.v.st.beam>.4);R.shut.position.y=3.32*st.gate;U.t.value=t;/* behind the shutter nobody sees the sky any more */air.out=smooth((st.s-GATE+1.2)/5);air.mesh.visible=st.s>GATE-1.6;
+      if(!back){const o=car.man;
+        eye.copy(SEAT);eye.y+=Math.sin(t*2.3)*.0018*Math.min(1,speed)+Math.sin(st.s*5.1)*.0035*Math.min(1,speed*.6);o.localToWorld(eye);air.mesh.position.copy(eye);
         /* the eyes go where the drive goes */const [ax,az]=road(Math.max(9,st.s-6.4));look.set(ax,1.10,az).sub(eye).normalize();/* a narrow screen turns a little to the middle, so the speed stays in view */f.set(cam.aspect<.9?.24:.05,-.02,1).transformDirection(o.matrixWorld);look.lerp(f,.45).normalize().multiplyScalar(6).add(eye)}
       if(st.out<=0){rig.pos.copy(eye);rig.look.copy(look);rig.fov=api.fov;return redraw}
       /* out through the windscreen, up over the hall and round the desk */
