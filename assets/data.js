@@ -70,6 +70,173 @@ export default {
    "photo": "story-2025.webp"
   }
  ],
+ "vehicles": [
+  {"id": "g63", "place": "v_g63", "name": "Mercedes-AMG G 63", "text": "Deep gloss black", "words": ["mercedes", "g63", "g 63", "g wagon", "amg"]},
+  {"id": "svj", "place": "v_svj", "name": "Lamborghini Aventador SVJ", "text": "Gold and black forged carbon", "words": ["lamborghini", "lambo", "aventador", "svj"]},
+  {"id": "f812", "place": "ferrari", "name": "Ferrari 812", "text": "Red", "words": ["ferrari", "812"]},
+  {"id": "bmw", "place": "v_bmw", "name": "BMW M4 Convertible", "text": "Polished silver, roof down", "words": ["bmw", "m4", "convertible"]},
+  {"id": "bent", "place": "v_bent", "name": "Bentley Continental GT", "text": "Deep gloss black", "words": ["bentley", "continental"]},
+  {"id": "must", "place": "v_must", "name": "1967 Ford Mustang", "text": "Under its cover, only the front showing", "words": ["mustang", "ford"]},
+  {"id": "super", "place": "v_super", "name": "Ducati Superleggera V4", "text": "Red and bare carbon", "words": ["superleggera"]},
+  {"id": "street", "place": "v_street", "name": "Ducati Streetfighter V4 S", "text": "Red with black wheels", "words": ["streetfighter", "ducati"]}],
+ "certificates": [
+  {
+   "id": "azure-ai-fundamentals",
+   "title": "Azure AI Fundamentals",
+   "by": "Microsoft",
+   "date": "July 3, 2024",
+   "text": "Exam AI-900, passed with 931 of 1000 points. 700 were needed.",
+   "more": "azure-ai-fundamentals-results"
+  },
+  {
+   "id": "aws-machine-learning",
+   "title": "Machine Learning Essentials for Business and Technical Decision Makers",
+   "by": "AWS Training and Certification",
+   "date": "February 1, 2026"
+  },
+  {
+   "id": "google-introduction-to-ai",
+   "title": "Introduction to AI",
+   "by": "Google, through Coursera",
+   "date": "March 26, 2026",
+   "check": "https://coursera.org/verify/K16V7HNIX1KC"
+  },
+  {
+   "id": "claude-api",
+   "title": "Claude with the Anthropic API",
+   "by": "Anthropic",
+   "date": "April 6, 2026",
+   "check": "https://verify.skilljar.com/c/d96a8ckjjj78"
+  },
+  {
+   "id": "claude-code-in-action",
+   "title": "Claude Code in Action",
+   "by": "Anthropic",
+   "date": "April 6, 2026",
+   "check": "https://verify.skilljar.com/c/g8hzm4fjycfp"
+  },
+  {
+   "id": "mcp-introduction",
+   "title": "Introduction to Model Context Protocol",
+   "by": "Anthropic",
+   "date": "April 6, 2026",
+   "check": "https://verify.skilljar.com/c/uzu3nqrictam"
+  },
+  {
+   "id": "mcp-advanced",
+   "title": "Model Context Protocol: Advanced Topics",
+   "by": "Anthropic",
+   "date": "April 6, 2026",
+   "check": "https://verify.skilljar.com/c/xphunr8mwuws"
+  },
+  {
+   "id": "claude-amazon-bedrock",
+   "title": "Claude with Amazon Bedrock",
+   "by": "Anthropic",
+   "date": "April 6, 2026",
+   "check": "https://verify.skilljar.com/c/hm2xbrymffwt"
+  },
+  {
+   "id": "claude-google-vertex-ai",
+   "title": "Claude with Google Vertex AI",
+   "by": "Anthropic",
+   "date": "April 6, 2026",
+   "check": "https://verify.skilljar.com/c/ftye38y4gwm5"
+  },
+  {
+   "id": "agent-skills",
+   "title": "Introduction to agent skills",
+   "by": "Anthropic"
+  },
+  {
+   "id": "subagents",
+   "title": "Introduction to subagents",
+   "by": "Anthropic"
+  },
+  {
+   "id": "claude-cowork",
+   "title": "Introduction to Claude Cowork",
+   "by": "Anthropic"
+  },
+  {
+   "id": "claude-101",
+   "title": "Claude 101",
+   "by": "Anthropic"
+  },
+  {
+   "id": "ai-fluency-framework",
+   "title": "AI Fluency: Framework & Foundations",
+   "by": "Anthropic"
+  },
+  {
+   "id": "ai-capabilities",
+   "title": "AI Fluency: AI Capabilities & Limitations",
+   "by": "Anthropic"
+  },
+  {
+   "id": "teaching-ai-fluency",
+   "title": "Teaching the AI Fluency Framework",
+   "by": "Anthropic"
+  },
+  {
+   "id": "ai-fluency-educators",
+   "title": "AI Fluency for educators",
+   "by": "Anthropic"
+  },
+  {
+   "id": "ai-fluency-nonprofits",
+   "title": "AI Fluency for nonprofits",
+   "by": "Anthropic"
+  },
+  {
+   "id": "supply-chain-foundations",
+   "title": "Supply Chain Foundations",
+   "by": "LinkedIn Learning",
+   "date": "April 7, 2026",
+   "text": "1 hour 48 minutes"
+  },
+  {
+   "id": "supply-chain-reporting",
+   "title": "Analysis and Reporting for Supply Chain Management",
+   "by": "LinkedIn Learning",
+   "date": "April 7, 2026",
+   "text": "49 minutes"
+  },
+  {
+   "id": "supply-chain-excel",
+   "title": "Excel Data Analysis for Supply Chain: Forecasting",
+   "by": "LinkedIn Learning",
+   "date": "April 7, 2026",
+   "text": "3 hours 37 minutes"
+  },
+  {
+   "id": "inventory-management",
+   "title": "Inventory Management Foundations",
+   "by": "LinkedIn Learning",
+   "date": "April 7, 2026",
+   "text": "1 hour 17 minutes"
+  },
+  {
+   "id": "sales-forecasting",
+   "title": "Sales Forecasting",
+   "by": "LinkedIn Learning",
+   "date": "April 7, 2026",
+   "text": "49 minutes"
+  },
+  {
+   "id": "working-capital",
+   "title": "Foundations of Working Capital Management",
+   "by": "LinkedIn Learning",
+   "date": "April 7, 2026",
+   "text": "1 hour 46 minutes"
+  },
+  {
+   "id": "marketing-essentials",
+   "title": "Marketing Essentials Certificate Program",
+   "by": "DisasterReady",
+   "date": "April 6, 2026"
+  }
+ ],
  "education": [
   [
    "Middlesex University Dubai, UAE",
