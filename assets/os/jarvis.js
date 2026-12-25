@@ -1,5 +1,5 @@
 /* JARVIS is a local helper: it matches what you type to commands and to the facts on this site. No model, no server, nothing invented. */
-import {own,data,$,$$,el,esc,icon,project,tell,state,set,mark,clock,zone} from './core.js';
+import {own,data,$,$$,el,esc,icon,project,tell,state,set,mark,OPENS,clock,zone} from './core.js';
 import {find,visit,stops,listen,LAMP} from './find.js';
 import {sound} from './sound.js';
 const P=data.projects,list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
@@ -27,6 +27,7 @@ export function answer(raw){
   if(has(/\b(lights?|lamps?)\b/)&&has(/\b(on|off|out)\b/)){const v=!has(/\b(off|out)\b/);if(state.tier==='flat')return {text:'The lights need the 3D view. You can turn it on under Graphics in the settings.',act:run('settings')};return {text:v?'Lights on.':'Lights off. The screens and the holograms stay on.',act:()=>tell('lights',v),chips:ask(v?'Turn the lights off':'Turn the lights on')}}
   if(has(/\bcabinet\b|under the (tv|screen)/)&&!has('helmet'))return {text:'Six objects stand under the TV, one for each project. Click one and its film starts.',act:()=>tell('travel','tv')};
   if(has(/\bsit\b|take a seat|\bchair\b/))return {text:'Have a seat. Drag to look around the desk.',act:()=>tell('travel','chair')};
+  if(has(/(step|get|go|climb|move) (in(to|side)?|in to) .{0,14}(suit|armou?r|mark)|(wear|put on|try on|enter) .{0,10}(suit|armou?r|mark)/)){const m=q.match(/\bmark\s*(iii|ii|iv|vi|v|i|[1-6])\b/),n=m&&'MARK '+(['I','II','III','IV','V','VI'][m[1]-1]||m[1].toUpperCase()),s=n&&P.find(x=>mark(x.id)===n);if(s&&!OPENS.includes(s.id))return {text:`${n} does not open. MARK III to MARK VI do.`,chips:ask('Step into MARK VI')};if(state.tier==='flat')return {text:'Stepping into a suit needs the 3D view. You can turn it on under Graphics in the settings.',act:run('settings')};return {text:`Opening ${n||'a suit'}. Fly out, or step back with the button at the top.`,act:()=>tell('step',s?.id)}}
   if(has(/helmet view|(put|try|wear).{0,14}helmet|(inside|through).{0,12}(helmet|suit|eyes)/))return {text:'Putting a helmet on. Take it off with the button at the top or with Escape.',act:()=>tell('wear')};
   if(has(/(wake|power|start|activate|call).{0,16}(suits|armou?rs?|all of them|everyone|six)|suits? (wake|awake)|house party/))return {text:'Waking all six suits.',act:()=>tell('awake')};
   if(has(/(suits?|armou?rs?).{0,10}(sleep|off)|sleep/))return {text:'The suits go back to sleep.',act:()=>tell('awake',false)};

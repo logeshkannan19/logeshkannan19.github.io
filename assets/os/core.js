@@ -10,6 +10,8 @@ export const el=(html)=>{const t=document.createElement('template');t.innerHTML=
 export const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 export const project=id=>data.projects.find(p=>p.id===id);
 /* every suit has a number, counted from left to right along the gallery */
+/* the suits with a front that opens, see lab/step.js */
+export const OPENS=['retainiq','personax','sovereign','veloxa'];
 export const mark=id=>'MARK '+['I','II','III','IV','V','VI'][data.projects.length-1-data.projects.findIndex(p=>p.id===id)];
 export const url=p=>new URL('../../'+p,import.meta.url).href;
 /* true on the real site and on this computer, false inside previews that cannot save files */
