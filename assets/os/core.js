@@ -4,6 +4,8 @@ export {data};
 /* the visitor's own clock and time zone, wherever the site is opened */
 export const zone=()=>{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';return /^(Etc|UTC|GMT)|^$/.test(z)?'':z.split('/').pop().replace(/_/g,' ').replace('Calcutta','Kolkata')};
 export const clock=short=>new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',...(short?{}:{second:'2-digit'})}).format(new Date());
+/* what JARVIS says first depends on the visitor's own time of day */
+export const hello=()=>{const h=new Date().getHours();return h>=5&&h<12?'Good morning':h>=12&&h<17?'Good afternoon':'Good evening'};
 export const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 export const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export const el=(html)=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild};
@@ -16,12 +18,12 @@ export const mark=id=>'MARK '+['I','II','III','IV','V','VI'][data.projects.lengt
 export const url=p=>new URL('../../'+p,import.meta.url).href;
 /* true on the real site and on this computer, false inside previews that cannot save files */
 export const own=/(^|\.)logeshkannan\.com$|\.github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
-const first={tier:'auto',motion:matchMedia('(prefers-reduced-motion:reduce)').matches?'less':'full',contrast:matchMedia('(prefers-contrast:more)').matches,text:1,travel:true,hints:true,look:1,env:false,ui:false,welcome:true,song:true,volume:.6,seen:false};
+const first={tier:'auto',motion:matchMedia('(prefers-reduced-motion:reduce)').matches?'less':'full',contrast:matchMedia('(prefers-contrast:more)').matches,text:1,travel:true,hints:true,look:1,env:false,ui:false,song:true,volume:.6,seen:false};
 let kept={};try{kept=JSON.parse(localStorage.getItem('lab.settings'))||{}}catch{}
 const subs=new Set();
 export const state={...first,...kept};
 export function set(o){Object.assign(state,o);try{localStorage.setItem('lab.settings',JSON.stringify(state))}catch{}subs.forEach(f=>f(o))}
-export const reset=()=>set({...first,seen:true,welcome:state.welcome});
+export const reset=()=>set({...first,seen:true});
 export const watch=f=>(subs.add(f),()=>subs.delete(f));
 export const keep={get(k,d){try{return JSON.parse(localStorage.getItem('lab.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lab.'+k,JSON.stringify(v))}catch{}}};
 export const small=matchMedia('(max-width:820px),(max-height:480px)'), touch=matchMedia('(pointer:coarse)');
